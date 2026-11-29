@@ -23,16 +23,13 @@ export default function ChallengesView() {
   const navigate = useNavigate()
   const [selectedCategory, setSelectedCategory] = useState<ChallengeCategoryId | null>(null)
   const [previewChallenge, setPreviewChallenge] = useState<Challenge | null>(null)
-  const [completedCount, setCompletedCount] = useState(0)
+  const [totalSessions, setTotalSessions] = useState(0)
   const [streakDays, setStreakDays] = useState(0)
 
   useEffect(() => {
     async function loadStats() {
       const sessions = await getAllSessionResults()
-      const uniqueCompleted = new Set(
-        sessions.filter((s) => s.challengeId).map((s) => s.challengeId)
-      )
-      setCompletedCount(uniqueCompleted.size)
+      setTotalSessions(sessions.length)
 
       if (sessions.length > 0) {
         const days = new Set(
@@ -115,8 +112,8 @@ export default function ChallengesView() {
             <Award className="w-5 h-5" />
           </div>
           <div>
-            <p className="font-display text-xl font-extrabold text-voca-ink tabular-nums">{completedCount}/{CHALLENGES.length}</p>
-            <p className="text-[11px] text-voca-muted font-body">Completed</p>
+            <p className="font-display text-xl font-extrabold text-voca-ink tabular-nums">{totalSessions}</p>
+            <p className="text-[11px] text-voca-muted font-body">Takes recorded</p>
           </div>
         </div>
 

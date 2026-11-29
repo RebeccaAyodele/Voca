@@ -99,17 +99,21 @@ export default function ProgressView() {
   const baselineFillerPct = baselineSession ? baselineSession.fillerPercentage : 0
   const latestFillerPct = latestSession ? latestSession.fillerPercentage : 0
 
-  const uniqueCompletedChallenges = new Set(
-    sessions.filter((s) => s.challengeId).map((s) => s.challengeId)
-  ).size
-  const totalChallenges = 12
-  const progressPercent = Math.min(100, Math.round((uniqueCompletedChallenges / totalChallenges) * 100))
-
   // Dynamic milestone checks
   const hasBaselineMilestone = sessions.length >= 1
   const hasSpontaneousMilestone = sessions.some((s) => s.wordCount >= 40)
   const hasPacingMilestone = sessions.some((s) => s.wordsPerMinute >= 120 && s.wordsPerMinute <= 165)
   const hasClarityMilestone = sessions.some((s) => s.fillerCount === 0 || s.fillerPercentage < 2)
+
+  const milestonesEarnedCount = [
+    hasBaselineMilestone,
+    hasSpontaneousMilestone,
+    hasPacingMilestone,
+    hasClarityMilestone
+  ].filter(Boolean).length
+
+  const totalCoreMilestones = 4
+  const progressPercent = Math.min(100, Math.round((milestonesEarnedCount / totalCoreMilestones) * 100))
 
   return (
     <div className="px-4 sm:px-6 py-6 max-w-xl mx-auto space-y-7 pb-20">
@@ -419,9 +423,9 @@ export default function ProgressView() {
         {/* Overall Competency Progress Bar */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold">
-            <span className="text-voca-muted font-body">Mastery Progression</span>
+            <span className="text-voca-muted font-body">Delivery Milestones</span>
             <span className="text-voca-primary font-display font-bold">
-              {uniqueCompletedChallenges} of {totalChallenges} Challenges Completed
+              {milestonesEarnedCount} of {totalCoreMilestones} Core Milestones Earned
             </span>
           </div>
           <div className="w-full bg-voca-surface-low h-2.5 rounded-full overflow-hidden">

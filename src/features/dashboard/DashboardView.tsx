@@ -160,7 +160,7 @@ export default function DashboardView() {
               <h3 className="font-display font-bold text-sm text-voca-ink group-hover:text-voca-primary transition-colors">
                 All Challenges
               </h3>
-              <p className="text-[11px] text-voca-muted font-body mt-0.5">12 speaking exercises</p>
+              <p className="text-[11px] text-voca-muted font-body mt-0.5">Repeatable daily drills</p>
             </div>
             <span className="mt-3 text-xs font-bold text-voca-primary font-display flex items-center gap-1 self-start">
               <span>Browse</span>
