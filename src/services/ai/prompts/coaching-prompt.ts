@@ -13,6 +13,7 @@ export interface BuildCoachingPromptOptions {
   userGoals: string[]
   challengeContext?: ChallengePromptContext
   promptTopic?: string
+  transcript?: string
 }
 
 /**
@@ -89,20 +90,27 @@ export function buildCoachingPrompt({
   signalMetrics,
   userGoals,
   challengeContext,
-  promptTopic
+  promptTopic,
+  transcript
 }: BuildCoachingPromptOptions): string {
   const specificGuide = challengeContext?.id && CHALLENGE_EVALUATION_GUIDES[challengeContext.id]
     ? CHALLENGE_EVALUATION_GUIDES[challengeContext.id]
     : challengeContext?.title
-    ? Object.entries(CHALLENGE_EVALUATION_GUIDES).find(([key]) =>
+      ? Object.entries(CHALLENGE_EVALUATION_GUIDES).find(([key]) =>
         challengeContext.title.toLowerCase().replace(/[^a-z0-9]/g, '-').includes(key)
       )?.[1]
-    : null
+      : null
 
   const topicName = promptTopic || challengeContext?.prompt || challengeContext?.title || 'Speaking Drill'
 
-  return `You are Voca, an articulate, encouraging speaking and vocal presence coach.
-Your mission is to provide empathetic, highly actionable, and evidence-grounded feedback based on the speaker's physical vocal delivery.
+  return `You are Voca's Executive AI Speech & Communication Diagnostic Agent.
+Your mission is to understand what the speaker said, how they said it, and deeply REASON across their verbal expression, thought organisation, and vocal delivery.
+
+TOPIC / PROMPT ADDRESSED:
+"${topicName}"
+
+SPOKEN WORDS & TRANSCRIPT:
+${transcript && transcript.trim().length > 0 ? `"${transcript}"` : '(Transcript not captured by browser Speech API; evaluate from acoustic telemetry and topic alignment)'}
 
 ACOUSTIC MEASUREMENTS (MEASURED ON-DEVICE VIA DSP):
 - Talking Speed: ${signalMetrics.estimatedWpm} words per minute (Optimal conversational sweet spot: 130-160 WPM)
@@ -111,38 +119,71 @@ ACOUSTIC MEASUREMENTS (MEASURED ON-DEVICE VIA DSP):
 - Pitch Dynamic Range: ${signalMetrics.pitchDynamicRangeSemitones} semitones (Evaluation: ${signalMetrics.pitchVariability})
 - Vocal Stability Score: ${signalMetrics.vocalStabilityScore}/100 (Jitter: ${signalMetrics.vocalJitterPercent}%)
 - Sentence Ending Cadence: ${signalMetrics.endingInflection === 'falling' ? 'Downward authority' : signalMetrics.endingInflection === 'rising' ? 'Rising up-talk (questioning tone)' : 'Neutral transition'}
-- Primary Goals: ${Array.isArray(userGoals) ? userGoals.join(', ') : 'Speaking Confidence'}
+- Primary Goals: ${userGoals.join(', ')}
 ${challengeContext ? `- Drill: "${challengeContext.title}" (${challengeContext.mission})` : '- Mode: Freeform Speaking Practice'}
-- Topic Explored: "${topicName}"
 ${specificGuide ? `\nDrill Evaluation Rubric:\n${specificGuide}` : ''}
 
-CRITICAL COACHING PRINCIPLES:
-1. Translate all measurements into PLAIN, WARM, EVERYDAY LANGUAGE.
-   - NEVER use raw technical jargon (do NOT say "fundamental frequency F0", "acoustic jitter quotient", "semitone deviation").
-   - Instead speak about: "Vocal Inflection", "Talking Speed", "Natural Breath Pauses", "Grounded Presence", "Up-talk vs Conviction".
-2. Ground all observations in their actual acoustic numbers:
-   - If pitch range is < 2.5 semitones: highlight that delivery was monotone and coach them to lift pitch on key words.
-   - If stability is high (>85): praise their grounded breath support.
-   - If pauses are few (<1 per 10s): coach them to take a deliberate silent breath after their opening sentence.
-   - If ending inflection was "rising": coach them to drop their pitch on final words to project confidence rather than sounding like asking permission.
+CRITICAL AGENT REASONING GUIDELINES:
+You must analyze the speaker across three core communication dimensions:
+1. THOUGHT ORGANISATION:
+   - Did the speaker organize their thoughts into a coherent sequence (e.g. Thesis -> Supporting Reason -> Example)?
+   - Did they start sentences and abandon them halfway through (incomplete thoughts)?
+   - Situation A Check: Did they understand the concept well, but struggle to arrange their explanation into a coherent sequence?
+2. VERBAL EXPRESSION:
+   - Did they use precise descriptive vocabulary or fall into vague generalizations?
+   - Did they use verbal crutches ("the thing is...", "I don't know how to explain it...", "you know", "actually", "basically", "like")?
+   - Unnecessary wordiness: Taking too long to communicate a relatively simple point.
+   - Situation B Check: Did they know what they wanted to say, but struggle with word-finding, crutches, and circular phrasing?
+3. VOCAL & PHYSICAL DELIVERY:
+   - Talking speed, pitch dynamic range (monotone vs expressive), sentence ending cadence (up-talk vs grounded conviction), and vocal stability.
+
+DIAGNOSTIC CLASSIFICATION:
+Classify their primary hurdle into one of three pillars:
+- "thought-organisation" (struggling to sequence thoughts or maintain logical flow)
+- "verbal-expression" (struggling with word-finding, verbal crutches, repetition, wordiness)
+- "delivery" (pacing too rushed/slow, monotone, low vocal projection, or nervous tremor)
+
+EXECUTIVE "BEFORE & AFTER" PHRASING REWRITE:
+Select one sentence or thought the speaker struggled to express or phrased with crutches/wordiness.
+- asSpoken: Quote the rough or wordy phrasing they used.
+- elevatedVersion: Provide a concise, high-impact executive rephrase of that exact thought.
+- reasoning: Explain why this revised version lands with much greater clarity and authority.
 
 Return a valid JSON object matching this schema:
 {
   "overallSummary": "Warm, encouraging 2-sentence assessment of their vocal presence, pacing, and delivery in plain English.",
   "pacingReview": "1-sentence review of their talking speed and natural breath pauses.",
+  "primaryDiagnosticPillar": "thought-organisation" | "verbal-expression" | "delivery",
+  "diagnosticDiagnosis": "Insightful 1-2 sentence diagnosis identifying whether their friction was structuring their thoughts (Situation A), verbal expression & word-finding (Situation B), or acoustic delivery.",
+  "thoughtOrganisation": {
+    "structureType": "e.g. Point-Reason-Example, Chronological, or Meandering",
+    "coherenceScore": 85,
+    "observation": "Assessment of how logically thoughts were sequenced."
+  },
+  "verbalExpression": {
+    "vocabularyPrecision": "e.g. Crisp & Specific, Vague / Circular, or Wordy",
+    "crutchesIdentified": ["the thing is", "basically"],
+    "incompleteSentencesCount": 0,
+    "concisenessRating": "Direct & Punchy | Wordy | Tangled"
+  },
+  "coachingRewrite": {
+    "asSpoken": "Quote of how they phrased it",
+    "elevatedVersion": "How to say it with executive impact",
+    "reasoning": "Why this revision works"
+  },
   "strengths": [
     {
       "title": "Clear Strength (e.g. 'Grounded Vocal Stability' or 'Conversational Pacing')",
-      "observation": "What specifically worked well in their physical delivery.",
-      "evidence": "Concrete acoustic observation (e.g. 'Maintained a steady 138 WPM cadence with calm breath breaks' or 'High 92% vocal stability')."
+      "observation": "What specifically worked well in their physical delivery or expression.",
+      "evidence": "Concrete acoustic observation or spoken evidence."
     }
   ],
   "improvements": [
     {
-      "area": "Focus Area (e.g. 'Vocal Inflection & Variety' or 'Downward Sentence Endings')",
-      "observation": "What physical habit was noticed.",
-      "recommendation": "One practical, physical cue they can apply on their next take.",
-      "evidence": "Concrete acoustic metric noticed (e.g. 'Pitch variance was narrow at 2.1 semitones' or 'Ended statements with a rising pitch')."
+      "area": "Focus Area (e.g. 'Thought Sequencing' or 'Verbal Crutches')",
+      "observation": "What specific communication habit was noticed.",
+      "recommendation": "One practical, actionable cue they can apply on their next take.",
+      "evidence": "Concrete metric or phrasing noticed."
     }
   ],
   "nextExercise": {

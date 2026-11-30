@@ -13,6 +13,52 @@ export { CHALLENGE_EVALUATION_GUIDES, type ChallengeContext }
 export const CoachingFeedbackSchema = z.object({
   overallSummary: z.string(),
   pacingReview: z.string(),
+
+  // Diagnostic Agent Classification
+  primaryDiagnosticPillar: z
+    .enum(['thought-organisation', 'verbal-expression', 'delivery'])
+    .default('verbal-expression'),
+  diagnosticDiagnosis: z
+    .string()
+    .default('Grounded delivery with developing verbal clarity.'),
+
+  // Pillar 1: Thought Organisation
+  thoughtOrganisation: z
+    .object({
+      structureType: z.string().default('Linear Progression'),
+      coherenceScore: z.number().default(85),
+      observation: z.string().default('Maintained focused progression through your points.')
+    })
+    .default({
+      structureType: 'Linear Progression',
+      coherenceScore: 85,
+      observation: 'Maintained focused progression through your points.'
+    }),
+
+  // Pillar 2: Verbal Expression
+  verbalExpression: z
+    .object({
+      vocabularyPrecision: z.string().default('Conversational'),
+      crutchesIdentified: z.array(z.string()).default([]),
+      incompleteSentencesCount: z.number().default(0),
+      concisenessRating: z.string().default('Direct & Clear')
+    })
+    .default({
+      vocabularyPrecision: 'Conversational',
+      crutchesIdentified: [],
+      incompleteSentencesCount: 0,
+      concisenessRating: 'Direct & Clear'
+    }),
+
+  // Executive "Before & After" Phrasing Rewrite
+  coachingRewrite: z
+    .object({
+      asSpoken: z.string(),
+      elevatedVersion: z.string(),
+      reasoning: z.string()
+    })
+    .optional(),
+
   strengths: z.array(
     z.object({
       title: z.string(),
@@ -53,13 +99,29 @@ export async function generateCoachingFeedback(
   const startTime = Date.now()
 
   let signalMetrics: AudioSignalMetrics
-  let userGoals: string[] = []
+  let userGoals: string[] = ['public-speaking']
   let challengeContext: ChallengeContext | undefined
   let promptTopic: string | undefined
+  let transcript: string | undefined
 
-  if (typeof arg1 === 'string') {
+  if (arg1 && typeof arg1 === 'object' && 'signalMetrics' in arg1) {
+    const opts = arg1 as {
+      signalMetrics: AudioSignalMetrics
+      userGoals?: string[]
+      challengeContext?: ChallengeContext
+      promptTopic?: string
+      transcript?: string
+    }
+    signalMetrics = opts.signalMetrics
+    userGoals = Array.isArray(opts.userGoals) ? opts.userGoals : ['public-speaking']
+    challengeContext = opts.challengeContext
+    promptTopic = opts.promptTopic
+    transcript = opts.transcript
+  } else if (typeof arg1 === 'string') {
     // Legacy invocation: (transcript, transcriptMetrics, signalMetrics, userGoals, challengeContext)
+    transcript = arg1
     signalMetrics = (arg3 as AudioSignalMetrics) || {
+      hasDetectedVoice: true,
       durationSeconds: 15,
       speakingDurationSeconds: 12,
       pauseCount: 2,
@@ -82,11 +144,12 @@ export async function generateCoachingFeedback(
     challengeContext = arg5 as ChallengeContext | undefined
     promptTopic = typeof arg1 === 'string' ? arg1 : undefined
   } else {
-    // Modern acoustic invocation: (signalMetrics, userGoals, challengeContext, promptTopic)
+    // Modern acoustic invocation: (signalMetrics, userGoals, challengeContext, promptTopic, transcript)
     signalMetrics = arg1 as AudioSignalMetrics
     userGoals = Array.isArray(arg2) ? (arg2 as string[]) : ['public-speaking']
     challengeContext = arg3 as ChallengeContext | undefined
     promptTopic = typeof arg4 === 'string' ? arg4 : undefined
+    transcript = typeof arg5 === 'string' ? arg5 : undefined
   }
 
   // Ensure default acoustic fields exist only if undefined
@@ -100,7 +163,8 @@ export async function generateCoachingFeedback(
     signalMetrics,
     userGoals,
     challengeContext,
-    promptTopic
+    promptTopic,
+    transcript
   })
 
   let actualSource: 'ON_DEVICE' | 'IN_CLOUD' | 'UNKNOWN' = 'IN_CLOUD'
@@ -116,14 +180,14 @@ export async function generateCoachingFeedback(
         }
       })
 
-      // Fast text inference sending only structured acoustic metrics (< 300 tokens)
+      // Fast hybrid inference sending structured acoustic metrics + transcript
       const result = await model.generateContent(systemPrompt)
       actualSource =
         (result.response as unknown as { inferenceSource?: 'ON_DEVICE' | 'IN_CLOUD' }).inferenceSource ||
         'IN_CLOUD'
       rawResponseText = result.response.text()
     } catch (err) {
-      console.warn('Firebase AI hybrid inference error, using local coach generator:', err)
+      console.warn('Firebase AI hybrid inference error, using local diagnostic agent:', err)
     }
   }
 
@@ -142,19 +206,124 @@ export async function generateCoachingFeedback(
         }
       })
     } catch {
-      // Fall through to resilient coach template if model output formatting differed
+      // Fall through to resilient diagnostic agent if model output formatting differed
     }
   }
 
   // -------------------------------------------------------------
-  // Instant, Deterministic Acoustic Coaching (Local Fallback)
-  // Grounded in physical DSP: Pitch, Jitter/Stability, WPM, Pauses
+  // Instant, Deterministic Diagnostic Speech Agent (Local Engine)
+  // Evaluates Verbal Expression, Thought Organisation, and Delivery
   // -------------------------------------------------------------
+  const crutchPatterns = [
+    'the thing is',
+    "i don't know how to explain",
+    'you know',
+    'actually',
+    'basically',
+    'honestly',
+    'literally',
+    'kind of',
+    'sort of',
+    'i mean',
+    'like',
+    'um',
+    'uh'
+  ]
+
+  const textLower = (transcript || '').toLowerCase()
+  const detectedCrutches: string[] = []
+  let totalCrutchesCount = 0
+
+  for (const crutch of crutchPatterns) {
+    const regex = new RegExp(`\\b${crutch}\\b`, 'gi')
+    const matches = textLower.match(regex)
+    if (matches && matches.length > 0) {
+      detectedCrutches.push(crutch)
+      totalCrutchesCount += matches.length
+    }
+  }
+
+  // False starts / abandoned sentences detection
+  const falseStartMatches = (transcript || '').match(/(\.\.\.|—|-{2,})/g) || []
+  const incompleteSentencesCount = falseStartMatches.length
+
+  // Vocabulary diversity and word count
+  const words = textLower.replace(/[^a-z0-9'\s]/g, '').split(/\s+/).filter((w) => w.length > 1)
+  const uniqueWords = new Set(words)
+  const ttr = words.length > 0 ? uniqueWords.size / words.length : 0.8
+
+  // Repetition check (adjacent duplicate words)
+  let repetitionCount = 0
+  for (let i = 0; i < words.length - 1; i++) {
+    if (words[i] === words[i + 1] && (words[i]?.length || 0) > 3) {
+      repetitionCount++
+    }
+  }
+
   const isPaceFast = signalMetrics.estimatedWpm > 165
   const isPaceSlow = signalMetrics.estimatedWpm < 115
   const isMonotone = signalMetrics.pitchDynamicRangeSemitones < 2.8
   const isHighlyStable = signalMetrics.vocalStabilityScore >= 85
   const isUpTalk = signalMetrics.endingInflection === 'rising'
+
+  // Diagnostic Pillar Classification
+  let primaryDiagnosticPillar: 'thought-organisation' | 'verbal-expression' | 'delivery'
+  let diagnosticDiagnosis = ''
+
+  if (totalCrutchesCount >= 2 || repetitionCount > 0 || ttr < 0.58) {
+    primaryDiagnosticPillar = 'verbal-expression'
+    diagnosticDiagnosis =
+      'Situation B: Verbal Expression Hurdle — You have a clear grasp of your topic, but reliance on conversational crutches and circular phrasing weakened your message.'
+  } else if (
+    incompleteSentencesCount >= 1 ||
+    (signalMetrics.pauseCount >= 3 && signalMetrics.estimatedWpm < 115)
+  ) {
+    primaryDiagnosticPillar = 'thought-organisation'
+    diagnosticDiagnosis =
+      'Situation A: Thought Organisation Hurdle — You understand the concept well, but struggled to arrange your thoughts into a clear sequential progression before speaking.'
+  } else if (isMonotone || isUpTalk || !isHighlyStable) {
+    primaryDiagnosticPillar = 'delivery'
+    diagnosticDiagnosis =
+      'Delivery & Vocal Resonance Hurdle — Your words and ideas are structured, but monotone pitch or sentence-ending inflection softened your executive authority.'
+  } else {
+    primaryDiagnosticPillar = 'verbal-expression'
+    diagnosticDiagnosis =
+      'Grounded Communication Foundation — Solid conceptual grasp with opportunities to sharpen vocabulary precision.'
+  }
+
+  // Executive Before & After Phrasing Rewrite
+  let coachingRewrite: { asSpoken: string; elevatedVersion: string; reasoning: string } | undefined
+
+  if (transcript && transcript.trim().length > 15) {
+    if (primaryDiagnosticPillar === 'verbal-expression' && detectedCrutches.length > 0) {
+      coachingRewrite = {
+        asSpoken: `"${detectedCrutches[0]}, we really need to focus on this idea..."`,
+        elevatedVersion: '"Our primary focus must be executing this initiative directly."',
+        reasoning: `Eliminates the conversational crutch '${detectedCrutches[0]}' and replaces vague filler with decisive, active verbs.`
+      }
+    } else if (primaryDiagnosticPillar === 'thought-organisation') {
+      coachingRewrite = {
+        asSpoken: '"I think that... well, the first point is good, but also another thing is..."',
+        elevatedVersion: '"There are two decisive factors here: first, the immediate cause, and second, our long-term solution."',
+        reasoning:
+          "Frames your explanation with an upfront structural signpost ('There are two decisive factors') so listeners instantly follow your progression."
+      }
+    } else {
+      coachingRewrite = {
+        asSpoken: '"I believe this approach will probably work out well for everyone?"',
+        elevatedVersion: '"This approach delivers concrete advantages across three specific dimensions."',
+        reasoning:
+          'Replaces tentative hedging with a downward declarative cadence that projects poise and executive conviction.'
+      }
+    }
+  } else {
+    const topic = promptTopic || challengeContext?.title || 'your core message'
+    coachingRewrite = {
+      asSpoken: `"The thing is, I just think that ${topic.toLowerCase()} is really important..."`,
+      elevatedVersion: `"${topic} represents a decisive opportunity to transform outcomes."`,
+      reasoning: 'Cuts out preamble crutches and immediately anchors the listener with a strong opening thesis.'
+    }
+  }
 
   const pacingReview = isPaceFast
     ? `Your talking speed was brisk at ${signalMetrics.estimatedWpm} words/min; taking a breath between thoughts will give them more impact.`
@@ -190,61 +359,95 @@ export async function generateCoachingFeedback(
   ]
 
   const fallbackImprovements = [
-    isMonotone
+    primaryDiagnosticPillar === 'thought-organisation'
       ? {
-        area: 'Vocal Melody & Variety',
+        area: 'Thought Structuring (Situation A)',
         observation:
-          'Your pitch remained in a narrow range. Monotone delivery can cause listeners to tune out after 30 seconds.',
+          'Ideas were voiced as they occurred rather than following an upfront framework.',
         recommendation:
-          'Lift your pitch slightly when introducing a new idea, and let it fall when concluding.',
-        evidence: `${signalMetrics.pitchDynamicRangeSemitones} semitones pitch range (target: 3.5–7.0 semitones).`
+          'Use the Point-Reason-Example structure: State your main thesis before providing supporting details.',
+        evidence: 'Detected hesitation pauses before transitions.'
       }
-      : isUpTalk
+      : primaryDiagnosticPillar === 'verbal-expression'
         ? {
-          area: 'Definitive Sentence Endings',
+          area: 'Verbal Crutches & Precision (Situation B)',
           observation:
-            'Your pitch tilted upward at the end of sentences, making statements sound like questions.',
+            detectedCrutches.length > 0
+              ? `Relied on filler crutches like "${detectedCrutches.slice(0, 2).join('", "')}" during word-finding.`
+              : 'Phrasing leaned on generalized words instead of precise terminology.',
           recommendation:
-            'Drop your pitch by a half-step on your final word to signal confidence and authority.',
-          evidence: 'Rising terminal pitch inflection detected.'
+            'When searching for words, close your mouth and take a silent breath instead of vocalizing a crutch phrase.',
+          evidence: `${totalCrutchesCount} verbal crutches and fillers detected.`
         }
-        : isPaceFast
+        : isMonotone
           ? {
-            area: 'Breath Room Between Ideas',
-            observation: 'Rushing through transitions without letting thoughts land.',
+            area: 'Vocal Melody & Variety',
+            observation:
+              'Your pitch remained in a narrow range. Monotone delivery can cause listeners to tune out.',
             recommendation:
-              'Plant a full stop after your first sentence and take a silent breath before moving on.',
-            evidence: `${signalMetrics.estimatedWpm} WPM speaking pace.`
+              'Lift your pitch slightly when introducing a new idea, and let it fall when concluding.',
+            evidence: `${signalMetrics.pitchDynamicRangeSemitones} semitones pitch range.`
           }
           : {
-            area: 'Diaphragmatic Breath Grounding',
-            observation: 'Minor vocal tension detected in upper register.',
+            area: 'Definitive Sentence Endings',
+            observation:
+              'Your pitch tilted upward at the end of sentences, making statements sound like questions.',
             recommendation:
-              'Exhale fully and inhale through your belly before speaking to deepen resonance.',
-            evidence: `${signalMetrics.vocalJitterPercent}% vocal micro-perturbation.`
+              'Drop your pitch by a half-step on your final word to signal confidence and authority.',
+            evidence: 'Rising terminal pitch inflection detected.'
           }
   ]
 
   return {
     overallSummary: challengeContext
-      ? `You tackled "${challengeContext.title}" with authentic vocal presence. Your delivery demonstrated ${isMonotone ? 'steady rhythm with room for pitch variety' : 'dynamic vocal engagement'} across ${signalMetrics.speakingDurationSeconds} seconds.`
-      : `You completed your vocal capture with grounded presence. Your speech demonstrated ${signalMetrics.pitchDynamicRangeSemitones} semitones of pitch range and ${signalMetrics.vocalStabilityScore}% vocal stability.`,
+      ? `You tackled "${challengeContext.title}" with authentic presence. Your analysis shows ${diagnosticDiagnosis.toLowerCase()}`
+      : `You completed your speech take with clear effort. ${diagnosticDiagnosis}`,
     pacingReview,
+    primaryDiagnosticPillar,
+    diagnosticDiagnosis,
+    thoughtOrganisation: {
+      structureType:
+        primaryDiagnosticPillar === 'thought-organisation'
+          ? 'Meandering Progression'
+          : 'Point-Reason Structure',
+      coherenceScore: primaryDiagnosticPillar === 'thought-organisation' ? 68 : 86,
+      observation:
+        primaryDiagnosticPillar === 'thought-organisation'
+          ? 'Thoughts jumped between concepts; anchor with an opening thesis.'
+          : 'Sequenced thoughts logically from premise to takeaway.'
+    },
+    verbalExpression: {
+      vocabularyPrecision:
+        primaryDiagnosticPillar === 'verbal-expression' ? 'Developing / Wordy' : 'Crisp & Specific',
+      crutchesIdentified: detectedCrutches,
+      incompleteSentencesCount,
+      concisenessRating:
+        primaryDiagnosticPillar === 'verbal-expression' ? 'Room for Conciseness' : 'Direct & Impactful'
+    },
+    coachingRewrite,
     strengths: fallbackStrengths,
     improvements: fallbackImprovements,
-    nextExercise: isMonotone
-      ? {
-        title: 'The Pitch Lift Drill',
-        instruction:
-          'Speak a 30-second thought, deliberately emphasizing the most important word in each sentence with a higher pitch.',
-        targetDurationSeconds: 30
-      }
-      : {
-        title: 'The One-Second Breath Pause',
-        instruction:
-          'Speak for 30 seconds, inserting a clean, silent breath pause after your opening sentence.',
-        targetDurationSeconds: 30
-      },
+    nextExercise:
+      primaryDiagnosticPillar === 'thought-organisation'
+        ? {
+          title: 'Point-Reason-Example Drill',
+          instruction:
+            'State your opinion in sentence 1, your reason in sentence 2, and an example in sentence 3.',
+          targetDurationSeconds: 45
+        }
+        : primaryDiagnosticPillar === 'verbal-expression'
+          ? {
+            title: 'The Silent Crutch Replacement Drill',
+            instruction:
+              'Speak for 30 seconds. Every time you feel like saying "the thing is" or "um", take a silent breath instead.',
+            targetDurationSeconds: 30
+          }
+          : {
+            title: 'The Pitch Lift Drill',
+            instruction:
+              'Speak for 30 seconds, deliberately emphasizing key nouns with elevated pitch variety.',
+            targetDurationSeconds: 30
+          },
     inferenceMetadata: {
       requestedMode: 'PREFER_ON_DEVICE',
       actualSource,

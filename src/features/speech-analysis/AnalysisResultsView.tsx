@@ -11,7 +11,12 @@ import {
   RefreshCw,
   RotateCcw,
   Activity,
-  MicOff
+  MicOff,
+  Brain,
+  MessageSquareText,
+  Quote,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react'
 import HybridDiagnosticsDrawer from '@/components/diagnostics/HybridDiagnosticsDrawer'
 import { getAudioRecording, saveSessionResult } from '@/services/persistence/indexed-db'
@@ -40,6 +45,7 @@ export default function AnalysisResultsView() {
 
   const [signalMetrics, setSignalMetrics] = useState<AudioSignalMetrics | null>(null)
   const [feedback, setFeedback] = useState<CoachingFeedback | null>(null)
+  const [isTranscriptVisible, setIsTranscriptVisible] = useState(false)
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
@@ -96,27 +102,45 @@ export default function AnalysisResultsView() {
             }
           : undefined
 
-        const coach = await generateCoachingFeedback(sig, goals, challengeContext, promptParam)
+        const coach = await generateCoachingFeedback(
+          sig,
+          goals,
+          challengeContext,
+          promptParam,
+          rec.liveTranscript
+        )
         if (!active) return
         setFeedback(coach)
 
         // Save session result to drive adaptive habit-learning recommendation engine
+        const crutchesCount = coach.verbalExpression?.crutchesIdentified?.length || 0
+        const estimatedWords = Math.round((sig.estimatedWpm / 60) * sig.speakingDurationSeconds)
+
         await saveSessionResult({
           id: 'session-' + Date.now().toString(36),
           recId: rec.id,
           challengeId: challenge?.id,
           challengeTitle: challenge?.title || 'Speaking Drill',
           createdAt: new Date().toISOString(),
+          transcript: rec.liveTranscript,
           wordsPerMinute: sig.estimatedWpm,
-          wordCount: Math.round((sig.estimatedWpm / 60) * sig.speakingDurationSeconds),
-          fillerCount: 0,
-          fillerPercentage: 0,
+          wordCount: estimatedWords,
+          fillerCount: crutchesCount,
+          fillerPercentage:
+            crutchesCount > 0 && estimatedWords > 0
+              ? parseFloat(((crutchesCount / estimatedWords) * 100).toFixed(1))
+              : 0,
           pauseCount: sig.pauseCount,
           pitchRangeSemitones: sig.pitchDynamicRangeSemitones,
           vocalStabilityScore: sig.vocalStabilityScore,
           endingInflection: sig.endingInflection,
           overallSummary: coach.overallSummary,
-          priorityArea: coach.improvements[0]?.area || 'Vocal Inflection',
+          priorityArea:
+            coach.primaryDiagnosticPillar === 'thought-organisation'
+              ? 'Thought Organisation'
+              : coach.primaryDiagnosticPillar === 'verbal-expression'
+              ? 'Verbal Expression'
+              : 'Vocal Delivery',
           priorityRecommendation: coach.improvements[0]?.recommendation || ''
         })
       } finally {
@@ -569,6 +593,205 @@ export default function AnalysisResultsView() {
                 </p>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* EXECUTIVE COMMUNICATION DIAGNOSTIC AGENT                  */}
+        {/* ========================================================= */}
+        {feedback && (
+          <div className="rounded-3xl bg-voca-surface p-5 sm:p-6 border border-voca-border shadow-xs mb-5 space-y-4">
+            {/* Header with Classification Badge */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-voca-surface-low">
+              <div className="flex items-center gap-2">
+                {feedback.primaryDiagnosticPillar === 'thought-organisation' ? (
+                  <Brain className="w-5 h-5 text-indigo-500" />
+                ) : feedback.primaryDiagnosticPillar === 'verbal-expression' ? (
+                  <MessageSquareText className="w-5 h-5 text-voca-tangerine" />
+                ) : (
+                  <Activity className="w-5 h-5 text-emerald-500" />
+                )}
+                <span className="font-display font-bold text-xs uppercase tracking-wider text-voca-ink">
+                  AI Diagnostic Assessment
+                </span>
+              </div>
+
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-display ${
+                  feedback.primaryDiagnosticPillar === 'thought-organisation'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                    : feedback.primaryDiagnosticPillar === 'verbal-expression'
+                    ? 'bg-voca-tangerine-subtle text-voca-primary'
+                    : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                }`}
+              >
+                <span>
+                  {feedback.primaryDiagnosticPillar === 'thought-organisation'
+                    ? 'Pillar 1: Thought Organisation'
+                    : feedback.primaryDiagnosticPillar === 'verbal-expression'
+                    ? 'Pillar 2: Verbal Expression'
+                    : 'Pillar 3: Vocal Delivery'}
+                </span>
+              </span>
+            </div>
+
+            {/* Diagnostic Diagnosis Callout */}
+            <div className="p-4 rounded-2xl bg-voca-surface-low border border-voca-border/80 space-y-1.5">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display">
+                  Communication Diagnosis:
+                </span>
+              </div>
+              <p className="font-display font-semibold text-sm sm:text-base text-voca-ink leading-relaxed">
+                {feedback.diagnosticDiagnosis}
+              </p>
+            </div>
+
+            {/* 3 Pillars Diagnostic Audit Breakdown */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              {/* Pillar 1: Thought Organisation */}
+              <div className="p-3.5 rounded-2xl bg-voca-surface-low/60 border border-voca-border/70 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-voca-muted font-display">
+                    1. Thought Structuring
+                  </span>
+                  <span className="text-xs font-bold font-display text-indigo-600 dark:text-indigo-400">
+                    {feedback.thoughtOrganisation?.coherenceScore || 85}%
+                  </span>
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-voca-ink block">
+                    {feedback.thoughtOrganisation?.structureType || 'Point-Reason Flow'}
+                  </span>
+                  <p className="text-[11px] text-voca-muted font-body mt-1 leading-snug">
+                    {feedback.thoughtOrganisation?.observation || 'Arranged thoughts into an understandable progression.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Pillar 2: Verbal Expression */}
+              <div className="p-3.5 rounded-2xl bg-voca-surface-low/60 border border-voca-border/70 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-voca-muted font-display">
+                    2. Verbal Expression
+                  </span>
+                  <span className="text-xs font-bold font-display text-voca-primary">
+                    {feedback.verbalExpression?.concisenessRating || 'Direct'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-voca-ink block">
+                    Vocabulary: {feedback.verbalExpression?.vocabularyPrecision || 'Conversational'}
+                  </span>
+                  {feedback.verbalExpression?.crutchesIdentified && feedback.verbalExpression.crutchesIdentified.length > 0 ? (
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {feedback.verbalExpression.crutchesIdentified.map((c, i) => (
+                        <span
+                          key={i}
+                          className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200"
+                        >
+                          "{c}"
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-voca-muted font-body mt-1 leading-snug">
+                      Zero verbal crutches or filler phrases detected.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Pillar 3: Vocal Delivery */}
+              <div className="p-3.5 rounded-2xl bg-voca-surface-low/60 border border-voca-border/70 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-voca-muted font-display">
+                    3. Vocal Delivery
+                  </span>
+                  <span className="text-xs font-bold font-display text-emerald-600 dark:text-emerald-400">
+                    {signalMetrics?.vocalStabilityScore || 85}%
+                  </span>
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-voca-ink block">
+                    {signalMetrics?.estimatedWpm} WPM • {signalMetrics?.pitchDynamicRangeSemitones} st
+                  </span>
+                  <p className="text-[11px] text-voca-muted font-body mt-1 leading-snug">
+                    {signalMetrics?.pitchDynamicRangeSemitones && signalMetrics.pitchDynamicRangeSemitones < 2.8
+                      ? 'Monotone range. Expand pitch dynamics on key nouns.'
+                      : 'Resonant inflection and grounded composure.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Executive Before & After Phrasing Rewrite */}
+            {feedback.coachingRewrite && (
+              <div className="mt-3 p-4 rounded-2xl bg-gradient-to-br from-voca-surface via-voca-surface to-voca-tangerine-subtle/30 border border-voca-tangerine/30 space-y-3">
+                <div className="flex items-center gap-1.5">
+                  <Quote className="w-4 h-4 text-voca-tangerine" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display">
+                    Executive Phrasing Rewrite (Before &amp; After)
+                  </span>
+                </div>
+
+                <div className="space-y-2.5">
+                  <div className="p-3 rounded-xl bg-voca-surface-low border border-voca-border text-xs">
+                    <span className="text-[10px] uppercase font-bold text-voca-muted font-display block mb-0.5">
+                      How You Phrased It:
+                    </span>
+                    <p className="font-body text-voca-muted italic">
+                      {feedback.coachingRewrite.asSpoken}
+                    </p>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-voca-tangerine-subtle/70 border border-voca-tangerine/40 text-xs">
+                    <span className="text-[10px] uppercase font-bold text-voca-primary font-display block mb-0.5">
+                      Elevated Executive Delivery:
+                    </span>
+                    <p className="font-display font-bold text-sm text-voca-ink leading-relaxed">
+                      {feedback.coachingRewrite.elevatedVersion}
+                    </p>
+                  </div>
+
+                  <p className="text-[11px] text-voca-muted font-body leading-relaxed pt-1">
+                    <strong className="text-voca-ink font-semibold">Why this works:</strong> {feedback.coachingRewrite.reasoning}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Expandable Transcript Review */}
+            {recording?.liveTranscript && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsTranscriptVisible(!isTranscriptVisible)}
+                  className="w-full flex items-center justify-between p-3 rounded-xl bg-voca-surface-low hover:bg-voca-surface-high border border-voca-border text-xs font-display font-semibold text-voca-ink transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <MessageSquareText className="w-4 h-4 text-voca-primary" />
+                    <span>View Transcript of What You Said</span>
+                  </span>
+                  {isTranscriptVisible ? (
+                    <ChevronUp className="w-4 h-4 text-voca-muted" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-voca-muted" />
+                  )}
+                </button>
+
+                {isTranscriptVisible && (
+                  <div className="mt-2 p-4 rounded-xl bg-voca-surface-low border border-voca-border text-xs leading-relaxed font-body text-voca-ink space-y-2 animate-in fade-in">
+                    <p className="italic text-voca-ink">
+                      "{recording.liveTranscript}"
+                    </p>
+                    <span className="text-[10px] text-voca-muted block">
+                      Transcribed in real time using Chrome Speech Recognition
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 
