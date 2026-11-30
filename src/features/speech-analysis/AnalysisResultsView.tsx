@@ -10,7 +10,8 @@ import {
   Cpu,
   RefreshCw,
   RotateCcw,
-  Activity
+  Activity,
+  MicOff
 } from 'lucide-react'
 import HybridDiagnosticsDrawer from '@/components/diagnostics/HybridDiagnosticsDrawer'
 import { getAudioRecording, saveSessionResult } from '@/services/persistence/indexed-db'
@@ -68,6 +69,12 @@ export default function AnalysisResultsView() {
         const sig = await analyzeAudioSignal(rec.blob)
         if (!active) return
         setSignalMetrics(sig)
+
+        // If no genuine voice was detected (silence, mic blocked, or ambient hiss)
+        if (!sig.hasDetectedVoice) {
+          setFeedback(null)
+          return
+        }
 
         // Stage 2: Instant hybrid AI coaching using lightweight acoustic parameters
         setLoadingStage('Synthesizing vocal presence coaching...')
@@ -169,6 +176,91 @@ export default function AnalysisResultsView() {
           <div className="w-2 h-2 rounded-full bg-voca-tangerine" />
           <div className="w-2 h-2 rounded-full bg-voca-tangerine" />
           <div className="w-2 h-2 rounded-full bg-voca-tangerine animate-pulse" />
+        </div>
+      </div>
+    )
+  }
+
+  // Handle case where silent audio or non-vocal noise was submitted
+  if (signalMetrics && !signalMetrics.hasDetectedVoice) {
+    return (
+      <div className="bg-voca-canvas text-voca-ink min-h-screen min-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 py-6 max-w-lg mx-auto">
+        <header className="flex items-center justify-between w-full mb-4">
+          <button
+            onClick={() => navigate('/studio')}
+            className="flex items-center justify-center w-10 h-10 rounded-full bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
+            type="button"
+            aria-label="Go back"
+          >
+            <ArrowLeft className="w-5 h-5 text-voca-ink" />
+          </button>
+          <span className="font-display font-bold text-xs uppercase tracking-wider text-voca-danger bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 px-3 py-1 rounded-full">
+            No Speech Detected
+          </span>
+        </header>
+
+        <div className="flex-1 flex flex-col items-center justify-center text-center my-auto py-6">
+          <div className="w-20 h-20 rounded-full bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 flex items-center justify-center text-voca-danger mb-6 shadow-sm">
+            <MicOff className="w-9 h-9" />
+          </div>
+
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-voca-ink tracking-tight mb-2">
+            No Clear Voice Detected
+          </h1>
+          <p className="text-sm text-voca-muted font-body leading-relaxed max-w-xs mb-6">
+            The recording contained silence or background noise with no distinguishable vocal resonance. Voca only measures genuine human speech.
+          </p>
+
+          {/* Quick Troubleshooting Advice */}
+          <div className="w-full rounded-2xl bg-voca-surface p-4 border border-voca-border text-left space-y-2 mb-6 shadow-xs">
+            <span className="text-xs font-bold text-voca-ink font-display block">
+              Quick Checks Before Retrying:
+            </span>
+            <ul className="text-xs text-voca-muted font-body space-y-1.5 list-disc list-inside">
+              <li>Check that your microphone is unmuted and not blocked.</li>
+              <li>Speak at a normal conversational volume.</li>
+              <li>Record for at least 5 to 10 seconds so we can measure your pitch contour.</li>
+            </ul>
+          </div>
+
+          {/* Playback Audio to verify */}
+          {audioUrl && (
+            <div className="w-full flex items-center justify-between rounded-xl bg-voca-surface-low border border-voca-border p-3 text-xs text-voca-muted font-body">
+              <span>Listen to recorded take:</span>
+              <button
+                type="button"
+                onClick={togglePlayAudio}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-voca-surface border border-voca-border font-display font-bold text-voca-ink shadow-2xs hover:bg-voca-surface-high cursor-pointer"
+              >
+                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                <span>{isPlaying ? 'Pause' : 'Play Take'}</span>
+              </button>
+              <audio ref={audioRef} src={audioUrl} onEnded={() => setIsPlaying(false)} className="hidden" />
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-3 w-full mt-auto pt-4">
+          <button
+            onClick={() => {
+              const query = new URLSearchParams()
+              if (challengeId) query.set('challengeId', challengeId)
+              if (promptParam) query.set('prompt', promptParam)
+              navigate(`/studio?${query.toString()}`)
+            }}
+            type="button"
+            className="w-full h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-voca-tangerine/20 cursor-pointer active:scale-[0.98] transition-all"
+          >
+            <RotateCcw className="w-5 h-5" />
+            <span>Record Again</span>
+          </button>
+          <button
+            onClick={() => navigate('/challenges')}
+            type="button"
+            className="w-full h-12 rounded-full bg-transparent hover:bg-voca-subtle text-voca-muted font-display font-semibold text-sm flex items-center justify-center cursor-pointer transition-colors"
+          >
+            Return to Challenges
+          </button>
         </div>
       </div>
     )

@@ -71,11 +71,11 @@ export default function AuthView() {
   }
 
   return (
-    <div className="bg-voca-canvas text-voca-ink min-h-screen min-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 py-6 sm:py-8 max-w-md mx-auto select-none">
+    <div className="bg-voca-canvas text-voca-ink h-screen h-[100dvh] max-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 py-5 sm:py-7 max-w-md mx-auto select-none overflow-y-auto sm:overflow-hidden">
       {/* ========================================================= */}
       {/* TOP SECTION: Header & Inputs (Comfortable Breathing Room) */}
       {/* ========================================================= */}
-      <div className="flex flex-col flex-1">
+      <div className="flex flex-col flex-1 min-h-0">
         {/* Top Navigation */}
         <div className="flex items-center justify-between">
           <button
@@ -90,7 +90,7 @@ export default function AuthView() {
         </div>
 
         {/* Editorial Header */}
-        <div className="mt-6 sm:mt-8 mb-6 sm:mb-8 flex flex-col gap-1.5">
+        <div className="mt-4 sm:mt-6 mb-4 sm:mb-6 flex flex-col gap-1.5">
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-voca-ink tracking-tight leading-tight">
             {isSignIn ? 'Welcome back' : 'Create your account'}
           </h1>
@@ -185,20 +185,20 @@ export default function AuthView() {
       {/* ========================================================= */}
       {/* BOTTOM SECTION: Actions Pushed Cleanly to the Lower View  */}
       {/* ========================================================= */}
-      <div className="mt-8 space-y-4 pt-4">
+      <div className="mt-auto space-y-3 pt-3 shrink-0">
         {/* Submit Action */}
         <button
           form="auth-form"
           type="submit"
           disabled={loading}
-          className="w-full h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-voca-tangerine/25 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+          className="w-full h-13 sm:h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-voca-tangerine/25 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
         >
           <span>{loading ? 'Please wait...' : isSignIn ? 'Sign in' : 'Continue'}</span>
           <ArrowRight className="w-4 h-4" />
         </button>
 
         {/* Divider */}
-        <div className="relative flex items-center justify-center py-1">
+        <div className="relative flex items-center justify-center py-0.5">
           <div className="w-full h-[1px] bg-voca-border" />
           <span className="absolute px-3 bg-voca-canvas text-[10px] font-bold text-voca-muted uppercase tracking-widest font-display">
             or try instantly
@@ -210,14 +210,14 @@ export default function AuthView() {
           onClick={handleGuestDemo}
           disabled={loading}
           type="button"
-          className="w-full h-13 rounded-2xl bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-sm flex items-center justify-center gap-2 shadow-xs transition-all active:scale-[0.99] cursor-pointer"
+          className="w-full h-12 sm:h-13 rounded-2xl bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all active:scale-[0.99] cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-voca-tangerine" />
           <span>Enter as Guest / Judge Demo</span>
         </button>
 
         {/* Switch Sign-in / Sign-up Mode */}
-        <div className="flex items-center justify-center gap-1.5 text-center text-xs sm:text-sm pt-1">
+        <div className="flex items-center justify-center gap-1.5 text-center text-xs sm:text-sm pt-0.5">
           <span className="text-voca-muted">
             {isSignIn ? "Don't have an account?" : 'Already have an account?'}
           </span>
@@ -235,7 +235,7 @@ export default function AuthView() {
         </div>
 
         {/* Compliance / Privacy Footnote */}
-        <p className="text-[10px] text-voca-muted-subtle text-center leading-relaxed max-w-xs mx-auto pt-2">
+        <p className="text-[10px] text-voca-muted-subtle text-center leading-relaxed max-w-xs mx-auto pt-1">
           By continuing, you agree to Voca's Terms of Service and Privacy Policy. Audio recordings stay private on your device by default.
         </p>
       </div>

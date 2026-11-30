@@ -59,24 +59,75 @@ describe('Adaptive Recommendation Engine', () => {
     expect(rec.challenge.id).toBe('recover-gracefully')
   })
 
-  it('recommends spontaneous quick thinking when user overthought or spoke very few words', () => {
-    const mockHesitantSession: SessionResult = {
-      id: 'session-3',
-      recId: 'rec-3',
+  it('recommends vocal variety when baseline has monotone pitch range (<2.8 semitones)', () => {
+    const mockMonotoneSession: SessionResult = {
+      id: 'session-4',
+      recId: 'rec-4',
       createdAt: new Date().toISOString(),
-      transcript: 'I think that... well...',
-      wordsPerMinute: 92,
-      wordCount: 5,
+      wordsPerMinute: 135,
+      wordCount: 45,
       fillerCount: 0,
       fillerPercentage: 0,
-      pauseCount: 3,
-      overallSummary: 'Cautious delivery',
-      priorityArea: 'Spontaneity',
-      priorityRecommendation: 'Trust your first thought'
+      pauseCount: 2,
+      pitchRangeSemitones: 2.1,
+      vocalStabilityScore: 88,
+      endingInflection: 'falling',
+      overallSummary: 'Monotone delivery',
+      priorityArea: 'Vocal Inflection',
+      priorityRecommendation: 'Vary pitch dynamically'
     }
 
-    const rec = getAdaptiveRecommendation(mockHesitantSession, 'public-speaking')
+    const rec = getAdaptiveRecommendation(mockMonotoneSession, 'public-speaking')
     expect(rec.isBasedOnHabits).toBe(true)
-    expect(rec.challenge.id).toBe('five-second-response')
+    expect(rec.challenge.id).toBe('read-it-with-expression')
+    expect(rec.habitObserved).toContain('2.1 semitones')
+  })
+
+  it('recommends downward authority when baseline detected up-talk rising inflections', () => {
+    const mockUpTalkSession: SessionResult = {
+      id: 'session-5',
+      recId: 'rec-5',
+      createdAt: new Date().toISOString(),
+      wordsPerMinute: 135,
+      wordCount: 45,
+      fillerCount: 0,
+      fillerPercentage: 0,
+      pauseCount: 2,
+      pitchRangeSemitones: 4.5,
+      vocalStabilityScore: 88,
+      endingInflection: 'rising',
+      overallSummary: 'Questioning tone',
+      priorityArea: 'Sentence Endings',
+      priorityRecommendation: 'End on downward pitch'
+    }
+
+    const rec = getAdaptiveRecommendation(mockUpTalkSession, 'public-speaking')
+    expect(rec.isBasedOnHabits).toBe(true)
+    expect(rec.challenge.id).toBe('make-your-point')
+    expect(rec.habitObserved).toContain('Rising sentence-ending inflections')
+  })
+
+  it('recommends composure and breathing when baseline has low vocal stability (<80%)', () => {
+    const mockJitterSession: SessionResult = {
+      id: 'session-6',
+      recId: 'rec-6',
+      createdAt: new Date().toISOString(),
+      wordsPerMinute: 135,
+      wordCount: 45,
+      fillerCount: 0,
+      fillerPercentage: 0,
+      pauseCount: 2,
+      pitchRangeSemitones: 4.5,
+      vocalStabilityScore: 72,
+      endingInflection: 'falling',
+      overallSummary: 'Breath jitter',
+      priorityArea: 'Vocal Stability',
+      priorityRecommendation: 'Take deep diaphragmatic breaths'
+    }
+
+    const rec = getAdaptiveRecommendation(mockJitterSession, 'public-speaking')
+    expect(rec.isBasedOnHabits).toBe(true)
+    expect(rec.challenge.id).toBe('recover-gracefully')
+    expect(rec.habitObserved).toContain('72%')
   })
 })

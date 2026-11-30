@@ -99,6 +99,12 @@ export default function ProgressView() {
   const baselineFillerPct = baselineSession ? baselineSession.fillerPercentage : 0
   const latestFillerPct = latestSession ? latestSession.fillerPercentage : 0
 
+  const baselinePitchRange = baselineSession?.pitchRangeSemitones ?? 0
+  const latestPitchRange = latestSession?.pitchRangeSemitones ?? 0
+
+  const baselineStability = baselineSession?.vocalStabilityScore ?? 0
+  const latestStability = latestSession?.vocalStabilityScore ?? 0
+
   // Dynamic milestone checks
   const hasBaselineMilestone = sessions.length >= 1
   const hasSpontaneousMilestone = sessions.some((s) => s.wordCount >= 40)
@@ -381,7 +387,63 @@ export default function ProgressView() {
               </p>
             </div>
 
-            {/* Shift 4: Getting to the Point */}
+            {/* Shift 4: Pitch Dynamic Range */}
+            <div className="p-4 rounded-xl bg-voca-surface-low border border-voca-border space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-voca-ink font-display">Pitch Dynamic Range</span>
+                <span className="text-[10px] font-bold text-voca-primary bg-voca-tangerine-subtle px-2 py-0.5 rounded-full">
+                  Expression
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between pt-1">
+                <div className="flex flex-col">
+                  <span className="text-[10px] uppercase font-semibold text-voca-muted">Day 1</span>
+                  <span className="font-display text-base font-bold text-voca-muted">
+                    {baselinePitchRange > 0 ? `${baselinePitchRange} st` : 'Baseline'}
+                  </span>
+                </div>
+                <ArrowRight className="w-4 h-4 text-voca-primary" />
+                <div className="flex flex-col items-end">
+                  <span className="text-[10px] uppercase font-bold text-voca-primary">Today</span>
+                  <span className="font-display text-lg font-extrabold text-voca-ink">
+                    {latestPitchRange > 0 ? `${latestPitchRange} st` : 'N/A'}
+                  </span>
+                </div>
+              </div>
+              <p className="text-[11px] text-voca-muted font-body pt-1 border-t border-voca-border/60">
+                Wider semitone range creates engaging, resonant delivery.
+              </p>
+            </div>
+
+            {/* Shift 5: Vocal Stability */}
+            <div className="p-4 rounded-xl bg-voca-surface-low border border-voca-border space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-voca-ink font-display">Vocal Stability</span>
+                <span className="text-[10px] font-bold text-voca-primary bg-voca-tangerine-subtle px-2 py-0.5 rounded-full">
+                  Poise
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between pt-1">
+                <div className="flex flex-col">
+                  <span className="text-[10px] uppercase font-semibold text-voca-muted">Day 1</span>
+                  <span className="font-display text-base font-bold text-voca-muted">
+                    {baselineStability > 0 ? `${baselineStability}%` : 'Baseline'}
+                  </span>
+                </div>
+                <ArrowRight className="w-4 h-4 text-voca-primary" />
+                <div className="flex flex-col items-end">
+                  <span className="text-[10px] uppercase font-bold text-voca-primary">Today</span>
+                  <span className="font-display text-lg font-extrabold text-voca-ink">
+                    {latestStability > 0 ? `${latestStability}%` : 'N/A'}
+                  </span>
+                </div>
+              </div>
+              <p className="text-[11px] text-voca-muted font-body pt-1 border-t border-voca-border/60">
+                Low acoustic jitter indicates calm diaphragmatic breath control.
+              </p>
+            </div>
+
+            {/* Shift 6: Getting to the Point */}
             <div className="p-4 rounded-xl bg-voca-surface-low border border-voca-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-voca-ink font-display">Focus Area</span>

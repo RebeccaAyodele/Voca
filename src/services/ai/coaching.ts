@@ -89,10 +89,10 @@ export async function generateCoachingFeedback(
     promptTopic = typeof arg4 === 'string' ? arg4 : undefined
   }
 
-  // Ensure default acoustic fields exist
-  if (!signalMetrics.pitchDynamicRangeSemitones) signalMetrics.pitchDynamicRangeSemitones = 4.2
-  if (!signalMetrics.vocalStabilityScore) signalMetrics.vocalStabilityScore = 88
-  if (!signalMetrics.estimatedWpm) signalMetrics.estimatedWpm = 138
+  // Ensure default acoustic fields exist only if undefined
+  if (signalMetrics.pitchDynamicRangeSemitones === undefined) signalMetrics.pitchDynamicRangeSemitones = 4.2
+  if (signalMetrics.vocalStabilityScore === undefined) signalMetrics.vocalStabilityScore = 85
+  if (signalMetrics.estimatedWpm === undefined) signalMetrics.estimatedWpm = 135
   if (!signalMetrics.endingInflection) signalMetrics.endingInflection = 'falling'
   if (!signalMetrics.pitchVariability) signalMetrics.pitchVariability = 'conversational'
 

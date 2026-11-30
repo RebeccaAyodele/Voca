@@ -19,7 +19,7 @@ export interface SessionResult {
   pauseCount: number
   pitchRangeSemitones?: number
   vocalStabilityScore?: number
-  endingInflection?: 'falling' | 'rising' | 'neutral'
+  endingInflection?: 'falling' | 'rising' | 'neutral' | 'none'
   overallSummary: string
   priorityArea: string
   priorityRecommendation: string

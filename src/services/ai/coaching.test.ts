@@ -53,6 +53,7 @@ describe('CoachingFeedbackSchema', () => {
 describe('generateCoachingFeedback fallback', () => {
   it('generates an evidence-grounded coaching assessment using local fallback', async () => {
     const mockSignalMetrics: AudioSignalMetrics = {
+      hasDetectedVoice: true,
       durationSeconds: 15.0,
       speakingDurationSeconds: 13.2,
       pauseCount: 2,

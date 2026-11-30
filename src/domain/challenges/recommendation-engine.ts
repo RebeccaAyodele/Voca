@@ -66,7 +66,62 @@ export function getAdaptiveRecommendation(
   }
 
   // -----------------------------------------------------------
-  // HABIT ANALYSIS 1: Rushed Talking Speed (> 165 words/min)
+  // HABIT ANALYSIS 1: Compressed Pitch Range (Monotone Delivery)
+  // Detected when dynamic range < 2.8 semitones
+  // Needs: Expressive modulation, melodic variety
+  // -----------------------------------------------------------
+  if (
+    latestSession.pitchRangeSemitones !== undefined &&
+    latestSession.pitchRangeSemitones > 0 &&
+    latestSession.pitchRangeSemitones < 2.8
+  ) {
+    const c = getChallengeById('read-it-with-expression') || CHALLENGES[0]!
+    return {
+      challenge: c,
+      habitObserved: `Monotone pitch variation (${latestSession.pitchRangeSemitones} semitones dynamic range)`,
+      recommendationReason: `In your baseline take, your pitch variation was narrow (${latestSession.pitchRangeSemitones} semitones), which can sound flat or monotone. Today, practice expanding your vocal range with expressive phrasing.`,
+      focusTip: 'Elevate your vocal pitch slightly on key action verbs and emphasize operative nouns.',
+      isBasedOnHabits: true
+    }
+  }
+
+  // -----------------------------------------------------------
+  // HABIT ANALYSIS 2: Rising Inflection at Sentence Endings (Up-talk)
+  // When statements sound like questions
+  // Needs: Downward declarative cadence and authoritative landing
+  // -----------------------------------------------------------
+  if (latestSession.endingInflection === 'rising') {
+    const c = getChallengeById('make-your-point') || CHALLENGES[0]!
+    return {
+      challenge: c,
+      habitObserved: 'Rising sentence-ending inflections (up-talk)',
+      recommendationReason: 'In your baseline take, upward pitch inflections were detected at the end of statements. This habit makes opinions sound uncertain or questioning. Practice downward pitch cadences to sound decisive.',
+      focusTip: 'Drop your vocal pitch deliberately on the final syllable of each sentence to close with conviction.',
+      isBasedOnHabits: true
+    }
+  }
+
+  // -----------------------------------------------------------
+  // HABIT ANALYSIS 3: Vocal Stability / Jitter (< 80%)
+  // Needs: Diaphragmatic breath support, calm composure
+  // -----------------------------------------------------------
+  if (
+    latestSession.vocalStabilityScore !== undefined &&
+    latestSession.vocalStabilityScore > 0 &&
+    latestSession.vocalStabilityScore < 80
+  ) {
+    const c = getChallengeById('recover-gracefully') || CHALLENGES[0]!
+    return {
+      challenge: c,
+      habitObserved: `Vocal tension / jitter (${latestSession.vocalStabilityScore}% stability score)`,
+      recommendationReason: `In your baseline take, your vocal stability score was ${latestSession.vocalStabilityScore}%, indicating slight breath tension or jitter. Practice grounded diaphragmatic pauses to stay composed.`,
+      focusTip: 'Inhale quietly through your nose into your belly before speaking, and embrace silent pauses.',
+      isBasedOnHabits: true
+    }
+  }
+
+  // -----------------------------------------------------------
+  // HABIT ANALYSIS 4: Rushed Talking Speed (> 165 words/min)
   // Needs: Pacing control, deliberate pauses, down-talk cadence
   // -----------------------------------------------------------
   if (latestSession.wordsPerMinute > 165) {
@@ -81,7 +136,7 @@ export function getAdaptiveRecommendation(
   }
 
   // -----------------------------------------------------------
-  // HABIT ANALYSIS 2: High Filler Words (> 3% or > 2 fillers)
+  // HABIT ANALYSIS 5: High Filler Words (> 3% or > 2 fillers)
   // Needs: Replacing verbal crutches with silent pauses
   // -----------------------------------------------------------
   if (latestSession.fillerPercentage > 3 || latestSession.fillerCount >= 2) {
@@ -96,10 +151,10 @@ export function getAdaptiveRecommendation(
   }
 
   // -----------------------------------------------------------
-  // HABIT ANALYSIS 3: Hesitation / Few Words Spoken (Under 115 WPM or < 25 words)
+  // HABIT ANALYSIS 6: Hesitation / Few Words Spoken (Under 115 WPM or < 25 words)
   // Needs: Spontaneity, quick thinking, overcoming paralysis
   // -----------------------------------------------------------
-  if (latestSession.wordsPerMinute < 115 || latestSession.wordCount < 25) {
+  if (latestSession.wordsPerMinute > 0 && (latestSession.wordsPerMinute < 115 || latestSession.wordCount < 25)) {
     const c = getChallengeById('five-second-response') || CHALLENGES[0]!
     return {
       challenge: c,
@@ -111,7 +166,7 @@ export function getAdaptiveRecommendation(
   }
 
   // -----------------------------------------------------------
-  // HABIT ANALYSIS 4: Good Pace & Low Fillers
+  // HABIT ANALYSIS 7: Good Pace & Low Fillers
   // Needs: Advanced storytelling or elevator pitch mastery
   // -----------------------------------------------------------
   if (primaryGoal === 'interview-pitch') {
