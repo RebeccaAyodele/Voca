@@ -11,12 +11,15 @@ export interface SessionResult {
   challengeId?: string
   challengeTitle?: string
   createdAt: string
-  transcript: string
+  transcript?: string
   wordsPerMinute: number
   wordCount: number
   fillerCount: number
   fillerPercentage: number
   pauseCount: number
+  pitchRangeSemitones?: number
+  vocalStabilityScore?: number
+  endingInflection?: 'falling' | 'rising' | 'neutral'
   overallSummary: string
   priorityArea: string
   priorityRecommendation: string

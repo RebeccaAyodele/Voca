@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import { CoachingFeedbackSchema, generateCoachingFeedback } from './coaching'
-import type { TranscriptMetrics } from '@/domain/metrics/transcript-metrics'
 import type { AudioSignalMetrics } from '@/services/audio/signal-analysis'
 
 describe('CoachingFeedbackSchema', () => {
@@ -53,35 +52,35 @@ describe('CoachingFeedbackSchema', () => {
 
 describe('generateCoachingFeedback fallback', () => {
   it('generates an evidence-grounded coaching assessment using local fallback', async () => {
-    const mockTranscript = 'Good morning everyone. Today I want to walk through our quarterly product strategy. Um, we have seen exceptional adoption.'
-    const mockTranscriptMetrics: TranscriptMetrics = {
-      wordCount: 18,
-      wordsPerMinute: 120,
-      speakingDurationSeconds: 9.0,
-      totalDurationSeconds: 10.0,
-      fillerWordCount: 1,
-      fillerPercentage: 5.6,
-      fillerBreakdown: { um: 1 },
-      vocabularyDiversity: 0.94,
-      uniqueWordsCount: 17,
-      analysisVersion: '1.0.0'
-    }
     const mockSignalMetrics: AudioSignalMetrics = {
-      durationSeconds: 9.0,
-      speakingDurationSeconds: 8.1,
+      durationSeconds: 15.0,
+      speakingDurationSeconds: 13.2,
       pauseCount: 2,
-      averagePauseDuration: 0.45,
-      pauseDurations: [0.4, 0.5],
+      averagePauseDuration: 0.9,
+      pauseDurations: [0.8, 1.0],
       rmsMean: 0.08,
       rmsVariation: 0.03,
-      analysisVersion: '1.0.0'
+      meanPitchHz: 145,
+      pitchDynamicRangeSemitones: 4.8,
+      pitchVariability: 'conversational',
+      endingInflection: 'falling',
+      vocalStabilityScore: 91,
+      vocalJitterPercent: 0.72,
+      estimatedWpm: 138,
+      energyContour: [0.2, 0.6, 0.8, 0.5, 0.3],
+      pitchContour: [0.4, 0.5, 0.6, 0.4, 0.3],
+      analysisVersion: '2.0.0-dsp-yin'
     }
 
     const feedback = await generateCoachingFeedback(
-      mockTranscript,
-      mockTranscriptMetrics,
       mockSignalMetrics,
-      ['public-speaking']
+      ['public-speaking'],
+      {
+        id: 'the-elevator-pitch',
+        title: 'The Elevator Pitch',
+        mission: 'Deliver a crisp, grounded hook',
+        skillsAssessed: ['Pitch Inflection', 'Pacing']
+      }
     )
 
     expect(feedback).toBeDefined()

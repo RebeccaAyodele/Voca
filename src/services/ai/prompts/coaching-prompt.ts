@@ -1,4 +1,3 @@
-import type { TranscriptMetrics } from '@/domain/metrics/transcript-metrics'
 import type { AudioSignalMetrics } from '@/services/audio/signal-analysis'
 
 export interface ChallengePromptContext {
@@ -10,11 +9,10 @@ export interface ChallengePromptContext {
 }
 
 export interface BuildCoachingPromptOptions {
-  transcript: string
-  transcriptMetrics: TranscriptMetrics
   signalMetrics: AudioSignalMetrics
   userGoals: string[]
   challengeContext?: ChallengePromptContext
+  promptTopic?: string
 }
 
 /**
@@ -22,90 +20,77 @@ export interface BuildCoachingPromptOptions {
  */
 export const CHALLENGE_EVALUATION_GUIDES: Record<string, string> = {
   'the-60-second-challenge': `
-Evaluate for SPONTANEOUS MOMENTUM & COHERENCE:
-- Did the speaker sustain speech across the 60s without long halts or freezing?
-- Did they connect ideas naturally without rambling into unrelated tangents?
-- Did they bring their thought to a clear, clean conclusion before time ran out?`,
+Evaluate for SPONTANEOUS MOMENTUM & CADENCE:
+- Steady flow across 60 seconds with balanced breath pauses.
+- Dynamic vocal inflection vs falling into a monotone drone.
+- Grounded conclusion before time expires.`,
 
   'five-second-response': `
-Evaluate for QUICK THINKING & IMMEDIATE COMMITTAL:
-- Did the speaker commit to their stance immediately in the very first sentence?
-- Did they avoid apologetic or stalling phrases like "uh, well, I guess, that's tough"?
-- Was the initial thought clear and direct?`,
+Evaluate for IMMEDIATE COMMITTAL & PITCH AUTHORITY:
+- Immediate downward inflection in opening sentence (signaling conviction vs up-talk question).
+- Composure and diaphragmatic breath stability.`,
 
   'make-your-point': `
-Evaluate for THOUGHT STRUCTURE (Point-Reason-Example-Point):
-- Did they clearly state their point/opinion right away?
-- Did they provide at least one concrete supporting reason?
-- Did they include an example (personal experience, hypothetical, or observation)?
-- Did they end with a decisive takeaway?`,
+Evaluate for STRUCTURED DELIVERY & VOCAL EMPHASIS:
+- Clear pitch emphasis on the core point.
+- Intentional silent pause before giving supporting reasons.
+- Decisive downward cadence on the closing takeaway.`,
 
   'explain-it-simply': `
-Evaluate for PLAIN LANGUAGE & AUDIENCE ADAPTATION:
-- Did the speaker avoid dense jargon and buzzwords?
-- Did they use relatable analogies that anyone (even a beginner) could immediately grasp?
-- Were the sentence structures short, digestible, and easy to follow?`,
+Evaluate for CONVERSATIONAL SWEET SPOT (130-160 WPM):
+- Relaxed, accessible vocal pacing without rushing.
+- Natural pauses allowing listener's brain to absorb each concept.`,
 
   'keep-the-conversation-alive': `
-Evaluate for CONVERSATIONAL WARMTH & BRIDGING:
-- Did they acknowledge the other person's thought with genuine curiosity?
-- Did they share a relevant reflection without completely dominating the floor?
-- Did they finish with an inviting, open-ended question that encourages dialogue?`,
+Evaluate for CONVERSATIONAL WARMTH & INTELLECTUAL CURIOSITY:
+- Engaging pitch dynamic range (4+ semitones) indicating genuine warmth.
+- Open, inviting delivery cadence.`,
 
   'first-impressions': `
-Evaluate for PROFESSIONAL WARMTH & CONCISENESS:
-- Was the introduction crisp, grounded, and delivered within 30 seconds?
-- Did they clearly state who they are and what drives their work without overexplaining?
-- Did their vocal tone project authentic warmth and approachable confidence?`,
+Evaluate for VOCAL STABILITY & PROFESSIONAL WARMTH:
+- High vocal stability (low jitter) projecting grounded presence within 30s.
+- Clear, distinct cadence without rushed phrasing.`,
 
   'tell-me-a-story': `
-Evaluate for NARRATIVE ARC & ENGAGEMENT:
-- Did the story have a clear beginning (context), middle (conflict or turning point), and end (takeaway)?
-- Did the speaker use expressive, descriptive language rather than a dry list of events?
-- Was the pacing varied to build interest?`,
+Evaluate for VOCAL DYNAMICS & NARRATIVE INFLECTION:
+- Wide pitch range and expressive volume contour creating narrative tension.
+- Strategic dramatic pauses before key turns.`,
 
   'the-mini-presentation': `
-Evaluate for KEYNOTE STRUCTURE & IMPACT:
-- Did they open with a compelling hook in the first 10-15 seconds?
-- Were their main points clearly signposted ("First...", "The key reason...")?
-- Was the closing call-to-action or summary clear and memorable?`,
+Evaluate for KEYNOTE PROJECTION & SIGNPOSTING:
+- Clear vocal emphasis on signposts ("First", "The primary lesson").
+- Confident posture and breath breaks after major points.`,
 
   'the-elevator-pitch': `
-Evaluate for CONCISENESS & PERSUASIVE CLARITY:
-- Did they clearly articulate the problem, their solution, and why it matters within 45 seconds?
-- Was the value proposition obvious, or was it buried in technical details?
-- Did they sound genuinely invested in the idea?`,
+Evaluate for CONCISENESS & VOCAL CONVICTION:
+- High energy and decisive falling cadences at sentence ends.
+- Efficient flow within 45 seconds without running out of air.`,
 
   'read-it-with-expression': `
-Evaluate for VOCAL VARIETY & ARTICULATION:
-- Did the speaker vary their pace and pitch to emphasize key words?
-- Did they use natural pauses at commas and periods to let thoughts land?
-- Were consonant endings clear and distinct without rushing?`,
+Evaluate for PITCH VARIETY & ARTICULATION:
+- Dynamic inflection avoiding flat delivery.
+- Crisp transitions and deliberate pauses at periods.`,
 
   'the-mock-interview': `
-Evaluate for STRUCTURED RELEVANCE (STAR method):
-- Did they answer the prompt directly without rambling?
-- Did they provide a structured breakdown of what happened and what action they took?
-- Was their tone composed, professional, and confident?`,
+Evaluate for COMPOSED AUTHORITY UNDER PRESSURE:
+- Diaphragmatic vocal stability (minimal nervous tremor / low jitter).
+- Steady 130-155 WPM pace projecting executive presence.`,
 
   'recover-gracefully': `
-Evaluate for COMPOSURE UNDER PRESSURE:
-- When a hesitation or stumble occurred, did they take a calm silent breath instead of panicking?
-- Did they resume smoothly without profusely apologizing or losing confidence?
-- Did they finish with poise?`
+Evaluate for BREATH COMPOSURE UNDER PRESSURE:
+- Taking a calm 1-second silent breath instead of apologetic filler noises.
+- Steady vocal stability maintained throughout.`
 }
 
 /**
- * Builds the complete system prompt for Voca's AI Coaching inference.
+ * Builds the complete system prompt for Voca's Acoustic Hybrid AI Coaching inference.
  */
 export function buildCoachingPrompt({
-  transcript,
-  transcriptMetrics,
   signalMetrics,
   userGoals,
-  challengeContext
+  challengeContext,
+  promptTopic
 }: BuildCoachingPromptOptions): string {
-  // Find challenge-specific evaluation criteria if available
   const specificGuide = challengeContext?.id && CHALLENGE_EVALUATION_GUIDES[challengeContext.id]
     ? CHALLENGE_EVALUATION_GUIDES[challengeContext.id]
     : challengeContext?.title
@@ -114,67 +99,55 @@ export function buildCoachingPrompt({
       )?.[1]
     : null
 
-  return `You are Voca, an articulate, encouraging speaking and communication coach.
-Your mission is to provide empathetic, highly actionable, and evidence-grounded feedback to help speakers grow in confidence and presence.
+  const topicName = promptTopic || challengeContext?.prompt || challengeContext?.title || 'Speaking Drill'
 
-BEHIND-THE-SCENES EVALUATION CRITERIA:
-Evaluate the speech across three deep communication layers:
-1. Acoustic & Physical Delivery:
-   - Speaking speed vs natural pacing (130-160 WPM is conversational pocket).
-   - Natural breath pauses between ideas vs mid-sentence hesitation stops.
-   - Grounded terminal cadence (dropping pitch confidently at the end of key sentences).
-2. Thought Structure & Clarity:
-   - Directness: did they get to their point early, or ramble before stating it?
-   - Run-on sentences: did they use natural pauses/periods, or chain thoughts endlessly with "and then, so like"?
-   - Clear structure: Point, Reason, Example, and Conclusion.
-3. Composure Under Pressure:
-   - Steady momentum without freezing or apologetic stalling.
+  return `You are Voca, an articulate, encouraging speaking and vocal presence coach.
+Your mission is to provide empathetic, highly actionable, and evidence-grounded feedback based on the speaker's physical vocal delivery.
 
-CRITICAL COMMUNICATION RULE FOR YOUR FEEDBACK:
-- Translate all insights into PLAIN, WARM, EVERYDAY LANGUAGE.
-- NEVER use clinical or academic jargon (do NOT say "fundamental frequency F0", "intra-clause phonation", "lexical richness", "syntactic disfluency").
-- Instead use plain terms anyone understands: "Talking Speed", "Natural Pauses", "Word Fillers", "Getting straight to your point", "Breath control".
-- Always cite specific words or phrases actually spoken by the user as evidence. Never fabricate quotes.
+ACOUSTIC MEASUREMENTS (MEASURED ON-DEVICE VIA DSP):
+- Talking Speed: ${signalMetrics.estimatedWpm} words per minute (Optimal conversational sweet spot: 130-160 WPM)
+- Speaking Duration: ${signalMetrics.speakingDurationSeconds}s (Total recorded: ${signalMetrics.durationSeconds}s)
+- Natural Breath Pauses: ${signalMetrics.pauseCount} pauses (Average pause duration: ${signalMetrics.averagePauseDuration}s)
+- Pitch Dynamic Range: ${signalMetrics.pitchDynamicRangeSemitones} semitones (Evaluation: ${signalMetrics.pitchVariability})
+- Vocal Stability Score: ${signalMetrics.vocalStabilityScore}/100 (Jitter: ${signalMetrics.vocalJitterPercent}%)
+- Sentence Ending Cadence: ${signalMetrics.endingInflection === 'falling' ? 'Downward authority' : signalMetrics.endingInflection === 'rising' ? 'Rising up-talk (questioning tone)' : 'Neutral transition'}
+- Primary Goals: ${Array.isArray(userGoals) ? userGoals.join(', ') : 'Speaking Confidence'}
+${challengeContext ? `- Drill: "${challengeContext.title}" (${challengeContext.mission})` : '- Mode: Vocal Baseline Assessment'}
+- Topic Explored: "${topicName}"
+${specificGuide ? `\nDrill Evaluation Rubric:\n${specificGuide}` : ''}
 
-Input Details:
-- Transcript: "${transcript}"
-- Talking Speed: ${transcriptMetrics.wordsPerMinute} words per minute (Natural conversational target: 130-160 WPM)
-- Word Fillers: ${transcriptMetrics.fillerWordCount} (${transcriptMetrics.fillerPercentage}% of speech)
-- Detected Fillers: ${JSON.stringify(transcriptMetrics.fillerBreakdown)}
-- Breath Pauses: ${signalMetrics.pauseCount} pauses (Average duration: ${signalMetrics.averagePauseDuration}s)
-- Speaker Goals: ${userGoals.join(', ')}
-${
-  challengeContext
-    ? `- Active Challenge: "${challengeContext.title}"
-- Challenge Mission: "${challengeContext.mission}"
-${challengeContext.prompt ? `- Specific Prompt Answered: "${challengeContext.prompt}"` : ''}
-- Target Skills: ${challengeContext.skillsAssessed.join(', ')}
-${specificGuide ? `\nChallenge Specific Criteria:\n${specificGuide}` : ''}`
-    : '- Mode: Vocal Baseline Assessment (General delivery calibration)'
-}
+CRITICAL COACHING PRINCIPLES:
+1. Translate all measurements into PLAIN, WARM, EVERYDAY LANGUAGE.
+   - NEVER use raw technical jargon (do NOT say "fundamental frequency F0", "acoustic jitter quotient", "semitone deviation").
+   - Instead speak about: "Vocal Inflection", "Talking Speed", "Natural Breath Pauses", "Grounded Presence", "Up-talk vs Conviction".
+2. Ground all observations in their actual acoustic numbers:
+   - If pitch range is < 2.5 semitones: highlight that delivery was monotone and coach them to lift pitch on key words.
+   - If stability is high (>85): praise their grounded breath support.
+   - If pauses are few (<1 per 10s): coach them to take a deliberate silent breath after their opening sentence.
+   - If ending inflection was "rising": coach them to drop their pitch on final words to project confidence rather than sounding like asking permission.
 
 Return a valid JSON object matching this schema:
 {
-  "overallSummary": "Warm, encouraging 2-sentence assessment of their delivery, thought progression, and presence in plain English.",
+  "overallSummary": "Warm, encouraging 2-sentence assessment of their vocal presence, pacing, and delivery in plain English.",
   "pacingReview": "1-sentence review of their talking speed and natural breath pauses.",
   "strengths": [
     {
-      "title": "Clear Strength (e.g. 'Strong Opening Point' or 'Steady Talking Speed')",
-      "observation": "What specifically worked well in their delivery in plain words.",
-      "evidence": "Exact quote from their response that demonstrated this."
+      "title": "Clear Strength (e.g. 'Grounded Vocal Stability' or 'Conversational Pacing')",
+      "observation": "What specifically worked well in their physical delivery.",
+      "evidence": "Concrete acoustic observation (e.g. 'Maintained a steady 138 WPM cadence with calm breath breaks' or 'High 92% vocal stability')."
     }
   ],
   "improvements": [
     {
-      "area": "Focus Area (e.g. 'Natural Pauses' or 'Getting Straight to the Point')",
-      "observation": "What constructive habit was noticed.",
-      "recommendation": "One practical, simple tip they can apply next time.",
-      "evidence": "Exact words or phrase from their response."
+      "area": "Focus Area (e.g. 'Vocal Inflection & Variety' or 'Downward Sentence Endings')",
+      "observation": "What physical habit was noticed.",
+      "recommendation": "One practical, physical cue they can apply on their next take.",
+      "evidence": "Concrete acoustic metric noticed (e.g. 'Pitch variance was narrow at 2.1 semitones' or 'Ended statements with a rising pitch')."
     }
   ],
   "nextExercise": {
     "title": "Short practical drill name",
-    "instruction": "Simple step-by-step instruction for a 30-45 second practice drill.",
+    "instruction": "Simple step-by-step physical instruction for a 30-45 second practice drill.",
     "targetDurationSeconds": 30
   }
 }`

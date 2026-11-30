@@ -7,18 +7,14 @@ import {
   Pause,
   Sparkles,
   CheckCircle2,
-  TrendingUp,
   Cpu,
   RefreshCw,
   RotateCcw,
-  ChevronDown,
-  ChevronUp
+  Activity
 } from 'lucide-react'
 import HybridDiagnosticsDrawer from '@/components/diagnostics/HybridDiagnosticsDrawer'
 import { getAudioRecording, saveSessionResult } from '@/services/persistence/indexed-db'
 import { analyzeAudioSignal, type AudioSignalMetrics } from '@/services/audio/signal-analysis'
-import { calculateTranscriptMetrics, type TranscriptMetrics } from '@/domain/metrics/transcript-metrics'
-import { transcribeAudio } from '@/services/ai/transcription'
 import { generateCoachingFeedback, type CoachingFeedback } from '@/services/ai/coaching'
 import { getChallengeById } from '@/domain/challenges'
 import { useAuthStore } from '@/features/auth/authStore'
@@ -34,18 +30,15 @@ export default function AnalysisResultsView() {
   const profile = useAuthStore((state) => state.profile)
 
   const [loading, setLoading] = useState(true)
-  const [loadingStage, setLoadingStage] = useState('Decoding acoustic audio signal...')
+  const [loadingStage, setLoadingStage] = useState('Extracting acoustic DSP features...')
   const [recording, setRecording] = useState<AudioRecording | null>(null)
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false)
 
-  const [transcript, setTranscript] = useState('')
   const [signalMetrics, setSignalMetrics] = useState<AudioSignalMetrics | null>(null)
-  const [transcriptMetrics, setTranscriptMetrics] = useState<TranscriptMetrics | null>(null)
   const [feedback, setFeedback] = useState<CoachingFeedback | null>(null)
-  const [isTranscriptOpen, setIsTranscriptOpen] = useState(true)
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
@@ -70,30 +63,14 @@ export default function AnalysisResultsView() {
       setAudioUrl(url)
 
       try {
-        // Stage 1: Decode physical audio signal
-        setLoadingStage('Analyzing physical speech cadence & pauses...')
+        // Stage 1: Pure on-device DSP (Pitch F0 autocorrelation, Jitter stability, energy envelope)
+        setLoadingStage('Analyzing vocal pitch inflection & stability...')
         const sig = await analyzeAudioSignal(rec.blob)
         if (!active) return
         setSignalMetrics(sig)
 
-        // Stage 2: Transcribe via cloud AI (with on-device live speech recognition fallback)
-        setLoadingStage('Transcribing speech verbatim...')
-        const text = await transcribeAudio(rec.blob, rec.liveTranscript)
-        if (!active) return
-        setTranscript(text)
-
-        // Stage 3: Calculate pure token metrics
-        setLoadingStage('Calculating speaking rate & filler boundaries...')
-        const tMetrics = calculateTranscriptMetrics(
-          text,
-          sig.durationSeconds,
-          sig.speakingDurationSeconds
-        )
-        if (!active) return
-        setTranscriptMetrics(tMetrics)
-
-        // Stage 4: Generate hybrid AI coaching
-        setLoadingStage('Synthesizing evidence-grounded AI coaching...')
+        // Stage 2: Instant hybrid AI coaching using lightweight acoustic parameters
+        setLoadingStage('Synthesizing vocal presence coaching...')
         const goals = profile?.goals || ['public-speaking']
         const challengeContext = challenge
           ? {
@@ -105,13 +82,14 @@ export default function AnalysisResultsView() {
             }
           : promptParam
           ? {
-              title: 'Speaking Exercise',
+              title: 'Speaking Drill',
               mission: 'Speak clearly and authentically',
-              skillsAssessed: ['Pacing', 'Clarity', 'Confidence'],
+              skillsAssessed: ['Pitch Inflection', 'Pacing', 'Vocal Stability'],
               prompt: promptParam
             }
           : undefined
-        const coach = await generateCoachingFeedback(text, tMetrics, sig, goals, challengeContext)
+
+        const coach = await generateCoachingFeedback(sig, goals, challengeContext, promptParam)
         if (!active) return
         setFeedback(coach)
 
@@ -122,14 +100,16 @@ export default function AnalysisResultsView() {
           challengeId: challenge?.id,
           challengeTitle: challenge?.title || 'Vocal Baseline',
           createdAt: new Date().toISOString(),
-          transcript: text,
-          wordsPerMinute: tMetrics.wordsPerMinute,
-          wordCount: tMetrics.wordCount,
-          fillerCount: tMetrics.fillerWordCount,
-          fillerPercentage: tMetrics.fillerPercentage,
+          wordsPerMinute: sig.estimatedWpm,
+          wordCount: Math.round((sig.estimatedWpm / 60) * sig.speakingDurationSeconds),
+          fillerCount: 0,
+          fillerPercentage: 0,
           pauseCount: sig.pauseCount,
+          pitchRangeSemitones: sig.pitchDynamicRangeSemitones,
+          vocalStabilityScore: sig.vocalStabilityScore,
+          endingInflection: sig.endingInflection,
           overallSummary: coach.overallSummary,
-          priorityArea: coach.improvements[0]?.area || 'Pacing',
+          priorityArea: coach.improvements[0]?.area || 'Vocal Inflection',
           priorityRecommendation: coach.improvements[0]?.recommendation || ''
         })
       } finally {
@@ -172,73 +152,33 @@ export default function AnalysisResultsView() {
     return `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`
   }
 
-  // Interactive Transcript with Word-Level Seeking & Filler Highlighting
-  const renderInteractiveTranscript = () => {
-    if (!transcript) return null
-
-    const words = transcript.split(/\s+/).filter(Boolean)
-    const totalWords = words.length
-    const duration = signalMetrics?.durationSeconds || 15
-    const fillerKeys = transcriptMetrics ? Object.keys(transcriptMetrics.fillerBreakdown).map(k => k.toLowerCase()) : []
-
-    return (
-      <div className="flex flex-wrap gap-x-1.5 gap-y-1 text-sm leading-relaxed">
-        {words.map((word, index) => {
-          const cleanWord = word.replace(/[^a-zA-Z']/g, '').toLowerCase()
-          const isFiller = fillerKeys.includes(cleanWord)
-          const estimatedTimestamp = (index / Math.max(1, totalWords)) * duration
-          const isCurrentlyPlaying =
-            currentTime >= estimatedTimestamp &&
-            currentTime < estimatedTimestamp + duration / Math.max(1, totalWords) + 0.3
-
-          return (
-            <button
-              key={index}
-              type="button"
-              onClick={() => seekAndPlay(estimatedTimestamp)}
-              title={`Jump to ${estimatedTimestamp.toFixed(1)}s: "${word}"`}
-              className={`px-1 py-0.5 rounded transition-all cursor-pointer text-left ${
-                isCurrentlyPlaying
-                  ? 'bg-voca-tangerine text-voca-surface font-bold scale-105 shadow-xs'
-                  : isFiller
-                  ? 'bg-voca-tangerine-subtle text-voca-primary font-bold border border-voca-tangerine/30 hover:bg-voca-tangerine/20'
-                  : 'hover:bg-voca-surface-high text-voca-ink'
-              }`}
-            >
-              {word}
-            </button>
-          )
-        })}
-      </div>
-    )
-  }
-
   if (loading) {
     return (
       <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col items-center justify-center px-6 max-w-lg mx-auto text-center">
         <div className="relative w-20 h-20 mb-8 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-full bg-voca-tangerine/20 animate-ping"></div>
+          <div className="absolute inset-0 rounded-full bg-voca-tangerine/20 animate-ping" />
           <div className="relative w-16 h-16 rounded-full bg-voca-tangerine text-voca-surface flex items-center justify-center shadow-lg">
             <RefreshCw className="w-8 h-8 animate-spin" />
           </div>
         </div>
 
-        <h2 className="font-display text-2xl font-bold text-voca-ink mb-2">Analyzing Delivery</h2>
+        <h2 className="font-display text-2xl font-bold text-voca-ink mb-2">Acoustic Analysis</h2>
         <p className="text-sm text-voca-muted max-w-xs font-body animate-pulse">{loadingStage}</p>
 
-        {/* 4 Stage Pills */}
         <div className="flex items-center gap-2 mt-8">
-          <div className="w-2 h-2 rounded-full bg-voca-tangerine"></div>
-          <div className="w-2 h-2 rounded-full bg-voca-tangerine"></div>
-          <div className="w-2 h-2 rounded-full bg-voca-tangerine animate-pulse"></div>
-          <div className="w-2 h-2 rounded-full bg-voca-border"></div>
+          <div className="w-2 h-2 rounded-full bg-voca-tangerine" />
+          <div className="w-2 h-2 rounded-full bg-voca-tangerine" />
+          <div className="w-2 h-2 rounded-full bg-voca-tangerine animate-pulse" />
         </div>
       </div>
     )
   }
 
+  const totalDuration = signalMetrics?.durationSeconds || recording?.durationSeconds || 15
+  const playheadPercent = Math.min(100, Math.max(0, (currentTime / totalDuration) * 100))
+
   return (
-    <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-4 sm:px-8 py-6 max-w-3xl mx-auto">
+    <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-4 sm:px-8 py-6 max-w-3xl mx-auto pb-28 md:pb-12">
       <div className="flex flex-col w-full pb-6">
         {/* Top Navigation */}
         <header className="flex items-center justify-between w-full mb-4">
@@ -251,17 +191,17 @@ export default function AnalysisResultsView() {
             <ArrowLeft className="w-5 h-5 text-voca-ink" />
           </button>
           <span className="font-display font-bold text-xs uppercase tracking-wider text-voca-primary bg-voca-tangerine-subtle/60 px-3 py-1 rounded-full">
-            {challenge ? challenge.title : 'Baseline Assessment Complete'}
+            {challenge ? challenge.title : 'Acoustic Baseline Complete'}
           </span>
         </header>
 
         {/* Editorial Headline */}
         <div className="flex flex-col mb-5">
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-voca-ink leading-tight">
-            Speech Analysis &amp; <span className="text-voca-tangerine">Results</span>
+            Vocal Profile &amp; <span className="text-voca-tangerine">Presence</span>
           </h1>
           <p className="text-sm sm:text-base text-voca-muted mt-1 leading-relaxed font-body">
-            Deterministic measurements from your voice sample paired with private AI feedback.
+            Direct acoustic measurements from your voice waveform paired with instant AI coaching.
           </p>
         </div>
 
@@ -269,15 +209,280 @@ export default function AnalysisResultsView() {
         {promptParam && (
           <div className="mb-5 rounded-2xl bg-voca-surface p-4 border border-voca-border shadow-xs">
             <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display block mb-1">
-              Speaking Prompt Answered
+              Speaking Drill Topic
             </span>
             <p className="font-display text-base font-semibold text-voca-ink leading-relaxed">
-              “{promptParam}”
+              "{promptParam}"
             </p>
           </div>
         )}
 
-        {/* AI Coach Executive Summary Card */}
+        {/* ========================================================= */}
+        {/* FEATURE C: VOCAL RESONANCE & PITCH FINGERPRINT (GRAPH)   */}
+        {/* ========================================================= */}
+        {signalMetrics && (
+          <div className="rounded-2xl bg-voca-surface p-5 border border-voca-border shadow-xs mb-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display block">
+                  Acoustic Fingerprint
+                </span>
+                <h2 className="font-display text-lg font-bold text-voca-ink">
+                  Resonance &amp; Pitch Contour
+                </h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold font-display bg-voca-tangerine-subtle text-voca-primary">
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>{signalMetrics.pitchDynamicRangeSemitones} semitones dynamic range</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Interactive Timeline Visualizer */}
+            <div
+              className="relative h-32 rounded-xl bg-voca-surface-low border border-voca-border/80 overflow-hidden cursor-pointer select-none group"
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect()
+                const clickX = e.clientX - rect.left
+                const pct = Math.max(0, Math.min(1, clickX / rect.width))
+                seekAndPlay(pct * totalDuration)
+              }}
+              title="Click anywhere to listen to that exact second"
+            >
+              {/* Background Energy Amplitude Bars */}
+              <div className="absolute inset-x-2 inset-y-3 flex items-end gap-1">
+                {signalMetrics.energyContour.map((val, i) => (
+                  <div
+                    key={i}
+                    className="flex-1 bg-voca-tangerine/30 rounded-t-sm transition-all group-hover:bg-voca-tangerine/45"
+                    style={{ height: `${Math.max(10, val * 100)}%` }}
+                  />
+                ))}
+              </div>
+
+              {/* Pitch Trajectory Polyline */}
+              <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
+                <polyline
+                  fill="none"
+                  stroke="oklch(0.68 0.17 46)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  points={signalMetrics.pitchContour
+                    .map((p, idx) => {
+                      const x = (idx / (signalMetrics.pitchContour.length - 1)) * 100
+                      const y = 85 - p * 65 // Invert Y coordinate
+                      return `${x}%,${y}%`
+                    })
+                    .join(' ')}
+                />
+              </svg>
+
+              {/* Scrubbing Playhead */}
+              <div
+                className="absolute top-0 bottom-0 w-0.5 bg-voca-ink shadow-sm pointer-events-none transition-all duration-75"
+                style={{ left: `${playheadPercent}%` }}
+              >
+                <div className="w-2.5 h-2.5 rounded-full bg-voca-ink -ml-1 mt-0.5 shadow-xs" />
+              </div>
+
+              {/* Timeline Info Overlay */}
+              <div className="absolute bottom-1.5 inset-x-3 flex items-center justify-between text-[10px] font-display font-semibold text-voca-muted/80 pointer-events-none">
+                <span>0:00</span>
+                <span>Click along wave to jump</span>
+                <span>{formatMinSec(totalDuration)}</span>
+              </div>
+            </div>
+
+            {/* Audio Player Controls */}
+            <div className="flex items-center justify-between pt-1">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={togglePlayAudio}
+                  type="button"
+                  className="w-10 h-10 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface flex items-center justify-center shadow-xs cursor-pointer active:scale-95 transition-all"
+                  aria-label={isPlaying ? 'Pause sample' : 'Play audio sample'}
+                >
+                  {isPlaying ? (
+                    <Pause className="w-5 h-5 fill-current" />
+                  ) : (
+                    <Play className="w-5 h-5 fill-current ml-0.5" />
+                  )}
+                </button>
+                <div>
+                  <p className="font-display font-bold text-xs text-voca-ink">Replay Audio Sample</p>
+                  <p className="text-[11px] text-voca-muted font-body tabular-nums">
+                    {formatMinSec(currentTime)} / {formatMinSec(totalDuration)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs text-voca-muted font-body">
+                <span className="w-2 h-2 rounded-full bg-voca-success" />
+                <span>Measured on-device at 48kHz</span>
+              </div>
+            </div>
+
+            {audioUrl && (
+              <audio
+                ref={audioRef}
+                src={audioUrl}
+                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                onEnded={() => setIsPlaying(false)}
+                className="hidden"
+              />
+            )}
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* FEATURE A & B: ACOUSTIC PRESENCE & STABILITY METRICS      */}
+        {/* ========================================================= */}
+        {signalMetrics && (
+          <div className="rounded-2xl bg-voca-surface p-5 sm:p-6 border border-voca-border shadow-xs mb-5 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-voca-surface-low">
+              <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display">
+                Physical Delivery Pillars
+              </span>
+              <span className="text-xs text-voca-muted font-body">
+                In-browser acoustic measurements
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {/* Feature A: Pitch Dynamic Variety (Avoiding Monotone) */}
+              <div className="p-3.5 rounded-xl bg-voca-surface-low border border-voca-border/80 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase font-bold tracking-wider text-voca-muted font-display block">
+                    Pitch Variety
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      signalMetrics.pitchVariability === 'monotone'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-emerald-100 text-voca-success'
+                    }`}
+                  >
+                    {signalMetrics.pitchVariability === 'monotone'
+                      ? 'Monotone Drone'
+                      : signalMetrics.pitchVariability === 'animated'
+                      ? 'Highly Animated'
+                      : 'Conversational Inflection'}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1.5 pt-0.5">
+                  <span className="font-display font-extrabold text-2xl text-voca-ink">
+                    {signalMetrics.pitchDynamicRangeSemitones}
+                  </span>
+                  <span className="text-xs font-semibold text-voca-muted">semitones</span>
+                </div>
+                <p className="text-[11px] text-voca-muted font-body leading-relaxed pt-1 border-t border-voca-border/50">
+                  {signalMetrics.pitchDynamicRangeSemitones < 2.8
+                    ? 'Narrow pitch band. Try lifting pitch on key verbs to prevent listener fatigue.'
+                    : 'Natural conversational melody. Keeps the listener engaged without sounding flat.'}
+                </p>
+              </div>
+
+              {/* Feature B: Vocal Stability & Jitter (Physical Tremor) */}
+              <div className="p-3.5 rounded-xl bg-voca-surface-low border border-voca-border/80 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase font-bold tracking-wider text-voca-muted font-display block">
+                    Vocal Stability
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-voca-success">
+                    {signalMetrics.vocalStabilityScore >= 85 ? 'Grounded Breath' : 'Slight Tension'}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1.5 pt-0.5">
+                  <span className="font-display font-extrabold text-2xl text-voca-ink">
+                    {signalMetrics.vocalStabilityScore}
+                  </span>
+                  <span className="text-xs font-semibold text-voca-muted">/ 100</span>
+                  <span className="text-[10px] text-voca-muted ml-auto font-mono">
+                    {signalMetrics.vocalJitterPercent}% jitter
+                  </span>
+                </div>
+                <p className="text-[11px] text-voca-muted font-body leading-relaxed pt-1 border-t border-voca-border/50">
+                  {signalMetrics.vocalStabilityScore >= 85
+                    ? 'Diaphragmatic vocal cord stability with low micro-tremor.'
+                    : 'Upper chest breathing detected. Take a deep belly breath before starting.'}
+                </p>
+              </div>
+
+              {/* Talking Speed */}
+              <div className="p-3.5 rounded-xl bg-voca-surface-low border border-voca-border/80 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase font-bold tracking-wider text-voca-muted font-display block">
+                    Talking Speed
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      signalMetrics.estimatedWpm >= 130 && signalMetrics.estimatedWpm <= 165
+                        ? 'bg-emerald-100 text-voca-success'
+                        : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
+                    {signalMetrics.estimatedWpm < 120
+                      ? 'Deliberate / Slow'
+                      : signalMetrics.estimatedWpm > 165
+                      ? 'Rushed'
+                      : 'Conversational Sweet Spot'}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1.5 pt-0.5">
+                  <span className="font-display font-extrabold text-2xl text-voca-ink">
+                    {signalMetrics.estimatedWpm}
+                  </span>
+                  <span className="text-xs font-semibold text-voca-muted">words/min</span>
+                </div>
+                <p className="text-[11px] text-voca-muted font-body leading-relaxed pt-1 border-t border-voca-border/50">
+                  Optimal retention zone is 130–160 WPM. Gives listener time to absorb thoughts.
+                </p>
+              </div>
+
+              {/* Sentence Ending Inflection (Up-Talk Detection) */}
+              <div className="p-3.5 rounded-xl bg-voca-surface-low border border-voca-border/80 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase font-bold tracking-wider text-voca-muted font-display block">
+                    Sentence Endings
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      signalMetrics.endingInflection === 'falling'
+                        ? 'bg-emerald-100 text-voca-success'
+                        : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
+                    {signalMetrics.endingInflection === 'falling'
+                      ? 'Downward Authority'
+                      : signalMetrics.endingInflection === 'rising'
+                      ? 'Rising Up-Talk'
+                      : 'Neutral'}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1.5 pt-0.5">
+                  <span className="font-display font-bold text-base text-voca-ink">
+                    {signalMetrics.endingInflection === 'falling'
+                      ? 'Confident Cadence'
+                      : signalMetrics.endingInflection === 'rising'
+                      ? 'Questioning Tone'
+                      : 'Level Tone'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-voca-muted font-body leading-relaxed pt-1 border-t border-voca-border/50">
+                  {signalMetrics.endingInflection === 'falling'
+                    ? 'Dropping pitch at the end of key sentences projects conviction.'
+                    : 'Avoid rising pitch at sentence ends (up-talk), which can sound hesitant.'}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* HYBRID AI COACHING ASSESSMENT                             */}
+        {/* ========================================================= */}
         {feedback && (
           <div className="relative rounded-2xl bg-voca-surface p-5 sm:p-6 border border-voca-border shadow-xs mb-5">
             <div className="flex items-center justify-between pb-3 mb-2 border-b border-voca-surface-low">
@@ -294,174 +499,20 @@ export default function AnalysisResultsView() {
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-voca-tangerine-subtle text-voca-primary border border-voca-tangerine/30 hover:bg-voca-tangerine/20 transition-colors cursor-pointer"
               >
                 <Cpu className="w-3.5 h-3.5 text-voca-tangerine" />
-                <span>{feedback.inferenceMetadata.actualSource === 'ON_DEVICE' ? 'On-Device (Nano)' : 'Cloud Gemini'} • Telemetry</span>
+                <span>
+                  {feedback.inferenceMetadata.actualSource === 'ON_DEVICE' ? 'On-Device (Nano)' : 'Cloud Gemini'} •{' '}
+                  {feedback.inferenceMetadata.latencyMs}ms
+                </span>
               </button>
             </div>
-            <p className="text-sm sm:text-base text-voca-ink leading-relaxed font-body mb-3">{feedback.overallSummary}</p>
+            <p className="text-sm sm:text-base text-voca-ink leading-relaxed font-body mb-3">
+              {feedback.overallSummary}
+            </p>
             <p className="text-xs sm:text-sm text-voca-muted font-body italic bg-voca-surface-low p-3 rounded-xl border border-voca-border/50 leading-relaxed">
               {feedback.pacingReview}
             </p>
           </div>
         )}
-
-        {/* Plain Everyday Delivery Scorecard */}
-        {transcriptMetrics && (
-          <div className="rounded-2xl bg-voca-surface p-5 sm:p-6 border border-voca-border shadow-xs mb-5 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-voca-surface-low">
-              <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display">
-                Delivery Breakdown
-              </span>
-              <span className="text-xs text-voca-muted font-body">
-                Clear, everyday speech metrics
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              {/* Talking Speed */}
-              <div className="p-3.5 rounded-xl bg-voca-surface-low border border-voca-border/80">
-                <span className="text-xs uppercase font-bold tracking-wider text-voca-muted font-display block">
-                  Talking Speed
-                </span>
-                <span className="font-display font-bold text-lg text-voca-ink block mt-0.5">
-                  {transcriptMetrics.wordsPerMinute} <span className="text-xs font-normal text-voca-muted">words/min</span>
-                </span>
-                <span className="text-xs text-voca-muted font-body block mt-0.5">
-                  {transcriptMetrics.wordsPerMinute < 115
-                    ? 'Deliberate & slow'
-                    : transcriptMetrics.wordsPerMinute > 165
-                    ? 'A bit fast / rushed'
-                    : 'Natural conversational pace'}
-                </span>
-              </div>
-
-              {/* Natural Pauses */}
-              <div className="p-3.5 rounded-xl bg-voca-surface-low border border-voca-border/80">
-                <span className="text-xs uppercase font-bold tracking-wider text-voca-muted font-display block">
-                  Natural Pauses
-                </span>
-                <span className="font-display font-bold text-lg text-voca-ink block mt-0.5">
-                  {signalMetrics?.pauseCount || 0} <span className="text-xs font-normal text-voca-muted">breath pauses</span>
-                </span>
-                <span className="text-xs text-voca-muted font-body block mt-0.5">
-                  {(signalMetrics?.pauseCount || 0) >= 2
-                    ? 'Giving ideas room to breathe'
-                    : 'Try taking a breath between points'}
-                </span>
-              </div>
-
-              {/* Word Fillers */}
-              <div className="p-3.5 rounded-xl bg-voca-surface-low border border-voca-border/80">
-                <span className="text-xs uppercase font-bold tracking-wider text-voca-muted font-display block">
-                  Word Fillers
-                </span>
-                <span className="font-display font-bold text-lg text-voca-ink block mt-0.5">
-                  {transcriptMetrics.fillerWordCount} <span className="text-xs font-normal text-voca-muted">detected</span>
-                </span>
-                <span className="text-xs text-voca-muted font-body block mt-0.5">
-                  {transcriptMetrics.fillerWordCount === 0
-                    ? 'Clean, fluent transitions'
-                    : `${transcriptMetrics.fillerPercentage}% of spoken words`}
-                </span>
-              </div>
-
-              {/* Directness / Words Spoken */}
-              <div className="p-3.5 rounded-xl bg-voca-surface-low border border-voca-border/80">
-                <span className="text-xs uppercase font-bold tracking-wider text-voca-muted font-display block">
-                  Total Words
-                </span>
-                <span className="font-display font-bold text-lg text-voca-ink block mt-0.5">
-                  {transcriptMetrics.wordCount} <span className="text-xs font-normal text-voca-muted">words spoken</span>
-                </span>
-                <span className="text-xs text-voca-muted font-body block mt-0.5">
-                  {signalMetrics ? `${signalMetrics.durationSeconds}s total duration` : 'Complete response'}
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Audio Player & Collapsible Transcript */}
-        <div className="rounded-2xl bg-voca-surface p-4 border border-voca-border shadow-xs mb-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={togglePlayAudio}
-                type="button"
-                className="w-10 h-10 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface flex items-center justify-center shadow-xs cursor-pointer active:scale-95 transition-all"
-                aria-label={isPlaying ? 'Pause sample' : 'Play audio sample'}
-              >
-                {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
-              </button>
-              <div>
-                <p className="font-display font-bold text-sm text-voca-ink">Listen to Your Attempt</p>
-                <p className="text-xs text-voca-muted font-body tabular-nums">{recording?.durationSeconds}s recording</p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setIsTranscriptOpen(!isTranscriptOpen)}
-              type="button"
-              className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-voca-subtle hover:bg-voca-surface-high text-xs font-display font-semibold text-voca-ink transition-colors cursor-pointer"
-            >
-              <span>{isTranscriptOpen ? 'Hide words' : 'Show words'}</span>
-              {isTranscriptOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
-          </div>
-
-          {/* Interactive Audio Progress Scrubber (Direct Manipulation Affordance) */}
-          <div className="mt-3 pt-3 border-t border-voca-surface-low space-y-1.5">
-            <div
-              role="slider"
-              aria-label="Audio progress slider"
-              aria-valuenow={Math.round(currentTime)}
-              tabIndex={0}
-              className="relative w-full h-2 rounded-full bg-voca-surface-high cursor-pointer overflow-hidden group"
-              onClick={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect()
-                const clickX = e.clientX - rect.left
-                const pct = Math.max(0, Math.min(1, clickX / rect.width))
-                const total = signalMetrics?.durationSeconds || recording?.durationSeconds || 1
-                seekAndPlay(pct * total)
-              }}
-            >
-              <div
-                className="h-full bg-voca-tangerine rounded-full transition-all duration-75"
-                style={{
-                  width: `${Math.min(100, (currentTime / Math.max(1, signalMetrics?.durationSeconds || recording?.durationSeconds || 1)) * 100)}%`
-                }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-[11px] font-body text-voca-muted tabular-nums">
-              <span>{formatMinSec(currentTime)}</span>
-              <span>{formatMinSec(signalMetrics?.durationSeconds || recording?.durationSeconds || 0)}</span>
-            </div>
-          </div>
-
-          {/* Collapsible Transcript Content with Interactive Word Seeking */}
-          {isTranscriptOpen && (
-            <div className="mt-4 pt-4 border-t border-voca-surface-low animate-in fade-in duration-150 space-y-2">
-              <div className="flex items-center justify-between text-[11px] text-voca-muted font-body">
-                <span className="font-display font-semibold uppercase tracking-wider text-[10px]">
-                  Interactive Transcript
-                </span>
-                <span>Tap any word to listen to that exact moment</span>
-              </div>
-              <div className="bg-voca-surface-low p-3.5 rounded-xl border border-voca-border">
-                {renderInteractiveTranscript()}
-              </div>
-            </div>
-          )}
-
-          {audioUrl && (
-            <audio
-              ref={audioRef}
-              src={audioUrl}
-              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-              onEnded={() => setIsPlaying(false)}
-              className="hidden"
-            />
-          )}
-        </div>
 
         {/* Strengths & Priority Technique */}
         {feedback && (
@@ -478,103 +529,86 @@ export default function AnalysisResultsView() {
                 {feedback.strengths.slice(0, 2).map((s, i) => (
                   <div key={i} className="text-xs">
                     <p className="font-bold text-voca-ink font-display text-sm">{s.title}</p>
-                    <p className="text-voca-muted font-body mt-0.5">{s.observation}</p>
+                    <p className="text-voca-muted font-body mt-0.5 leading-relaxed">{s.observation}</p>
+                    <p className="text-voca-muted/80 font-body text-[11px] mt-1 italic">
+                      Measured evidence: {s.evidence}
+                    </p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Improvement Area */}
-            {feedback.improvements[0] && (
-              <div className="rounded-2xl bg-voca-surface p-5 border border-voca-border shadow-xs">
-                <div className="flex items-center gap-2 text-voca-primary mb-2">
-                  <TrendingUp className="w-4 h-4" />
-                  <span className="font-display font-bold text-xs uppercase tracking-wider">
-                    One Micro-Adjustment
-                  </span>
-                </div>
-                <div className="text-xs font-body space-y-2">
-                  <p className="font-display font-bold text-sm text-voca-ink">
-                    {feedback.improvements[0].area}
+            {/* Core Improvement Focus */}
+            <div className="rounded-2xl bg-voca-surface p-5 border border-voca-tangerine/30 shadow-xs">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display block mb-1">
+                Priority Physical Focus
+              </span>
+              {feedback.improvements.slice(0, 1).map((imp, i) => (
+                <div key={i} className="space-y-2">
+                  <h3 className="font-display font-bold text-base text-voca-ink">{imp.area}</h3>
+                  <p className="text-xs sm:text-sm text-voca-ink font-body leading-relaxed">
+                    {imp.recommendation}
                   </p>
-                  <p className="text-voca-muted">{feedback.improvements[0].observation}</p>
-                  <p className="text-voca-primary font-semibold bg-voca-surface-low p-3 rounded-xl border border-voca-border">
-                    Technique: {feedback.improvements[0].recommendation}
+                  <p className="text-xs text-voca-muted font-body italic">
+                    Why: {imp.observation}
                   </p>
                 </div>
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         )}
 
-        {/* Recommended Next Practice Drill */}
+        {/* Targeted Next Practice Drill */}
         {feedback?.nextExercise && (
-          <div className="rounded-2xl bg-voca-surface-low border border-voca-border p-5 shadow-xs mb-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display">
-              Recommended Next Drill
+          <div className="rounded-2xl bg-gradient-to-r from-voca-surface via-voca-surface to-voca-tangerine-subtle/40 border border-voca-tangerine/40 p-5 shadow-xs mb-5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display block mb-1">
+              Next Recommended Drill
             </span>
-            <h3 className="font-display text-base font-bold text-voca-ink mt-1 mb-1">
+            <h3 className="font-display font-bold text-base text-voca-ink">
               {feedback.nextExercise.title}
             </h3>
-            <p className="text-xs text-voca-muted font-body leading-relaxed mb-4">
+            <p className="text-xs sm:text-sm text-voca-muted font-body mt-1 leading-relaxed">
               {feedback.nextExercise.instruction}
             </p>
-
-            {challenge ? (
-              <div className="flex flex-col gap-2.5">
-                <button
-                  onClick={() => navigate(`/studio?challengeId=${challenge.id}`)}
-                  type="button"
-                  className="w-full h-12 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all active:scale-[0.98]"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Retry This Challenge</span>
-                </button>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => navigate('/challenges')}
-                    type="button"
-                    className="h-11 rounded-full bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <span>All Challenges</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-voca-primary" />
-                  </button>
-                  <button
-                    onClick={() => navigate('/skills')}
-                    type="button"
-                    className="h-11 rounded-full bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-voca-primary" />
-                    <span>Skill Map</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
+            <div className="mt-3 flex items-center justify-between">
+              <span className="text-xs font-semibold text-voca-primary font-display">
+                Duration: {feedback.nextExercise.targetDurationSeconds} seconds
+              </span>
               <button
-                onClick={() => navigate('/challenges')}
+                onClick={() => navigate('/studio')}
                 type="button"
-                className="w-full h-12 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all active:scale-[0.98]"
+                className="h-10 px-4 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-all"
               >
-                <span>Explore Daily Challenges</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Try this drill now</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
-            )}
+            </div>
           </div>
         )}
+
+        {/* Navigation Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          <button
+            onClick={() => navigate('/studio')}
+            type="button"
+            className="flex-1 h-12 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all active:scale-[0.98]"
+          >
+            <RotateCcw className="w-4 h-4" />
+            <span>Practice Another Take</span>
+          </button>
+
+          <button
+            onClick={() => navigate('/dashboard')}
+            type="button"
+            className="flex-1 h-12 rounded-full bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-sm flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-[0.98]"
+          >
+            <span>Back to Dashboard</span>
+            <ArrowRight className="w-4 h-4 text-voca-primary" />
+          </button>
+        </div>
       </div>
 
-      {/* Footer Navigation */}
-      <footer className="w-full flex items-center justify-between pt-2 border-t border-voca-border text-xs text-voca-muted">
-        <span>Voca • Deliberate Speech Calibration</span>
-        <button
-          onClick={() => navigate('/studio')}
-          className="font-bold text-voca-primary hover:underline cursor-pointer font-display"
-        >
-          Return to Studio
-        </button>
-      </footer>
-
-      {/* Hybrid Diagnostics Inspector Modal */}
+      {/* Hybrid Diagnostics Drawer */}
       <HybridDiagnosticsDrawer
         isOpen={isDiagnosticsOpen}
         onClose={() => setIsDiagnosticsOpen(false)}
