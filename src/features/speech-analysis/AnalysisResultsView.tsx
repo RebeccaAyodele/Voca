@@ -15,7 +15,8 @@ import {
   Brain,
   MessageSquareText,
   Quote,
-  FileText
+  FileText,
+  Briefcase
 } from 'lucide-react'
 import HybridDiagnosticsDrawer from '@/components/diagnostics/HybridDiagnosticsDrawer'
 import { getAudioRecording, saveSessionResult } from '@/services/persistence/indexed-db'
@@ -45,6 +46,7 @@ export default function AnalysisResultsView() {
   const [signalMetrics, setSignalMetrics] = useState<AudioSignalMetrics | null>(null)
   const [feedback, setFeedback] = useState<CoachingFeedback | null>(null)
   const [deckData, setDeckData] = useState<{ fileName: string; slideCues: string[]; rawText: string } | null>(null)
+  const [resumeData, setResumeData] = useState<{ fileName: string; rolesAndSkills: string[]; rawText: string } | null>(null)
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
@@ -97,6 +99,18 @@ export default function AnalysisResultsView() {
           // ignore
         }
 
+        let activeResumeData: { fileName: string; rolesAndSkills: string[]; rawText: string } | undefined = undefined
+        try {
+          const rawResume = sessionStorage.getItem('voca_resume_data')
+          if (rawResume) {
+            const parsed = JSON.parse(rawResume)
+            setResumeData(parsed)
+            activeResumeData = parsed
+          }
+        } catch {
+          // ignore
+        }
+
         const challengeContext = challenge
           ? {
               id: challenge.id,
@@ -106,7 +120,8 @@ export default function AnalysisResultsView() {
               prompt: promptParam,
               challengeType: challenge.challengeType,
               rapidFirePrompts: challenge.rapidFirePrompts,
-              deckData: activeDeckData
+              deckData: activeDeckData,
+              resumeData: activeResumeData
             }
           : promptParam
           ? {
@@ -114,7 +129,8 @@ export default function AnalysisResultsView() {
               mission: 'Speak clearly and authentically',
               skillsAssessed: ['Pitch Inflection', 'Pacing', 'Vocal Stability'],
               prompt: promptParam,
-              deckData: activeDeckData
+              deckData: activeDeckData,
+              resumeData: activeResumeData
             }
           : undefined
 
@@ -358,6 +374,19 @@ export default function AnalysisResultsView() {
             </span>
             <span className="text-voca-primary font-bold font-display shrink-0">
               {deckData.slideCues.length} cues tracked
+            </span>
+          </div>
+        )}
+
+        {/* CV / Resume Alignment Callout */}
+        {resumeData && (
+          <div className="mb-5 rounded-xl bg-voca-surface-low p-3.5 border border-voca-border flex items-center justify-between text-xs">
+            <span className="font-display font-bold text-voca-ink flex items-center gap-1.5 truncate max-w-[240px]">
+              <Briefcase className="w-4 h-4 text-voca-tangerine shrink-0" />
+              CV Evaluated: {resumeData.fileName}
+            </span>
+            <span className="text-voca-primary font-bold font-display shrink-0">
+              {resumeData.rolesAndSkills.slice(0, 2).join(' · ')}
             </span>
           </div>
         )}

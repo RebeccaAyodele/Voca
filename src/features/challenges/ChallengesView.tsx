@@ -14,7 +14,7 @@ import {
 } from '@/domain/challenges'
 import ChallengePreviewModal from './ChallengePreviewModal'
 
-import type { ParsedDeck } from '@/services/documents/deck-parser'
+import type { ParsedDeck, ParsedResume } from '@/services/documents/deck-parser'
 
 export default function ChallengesView() {
   const navigate = useNavigate()
@@ -28,13 +28,18 @@ export default function ChallengesView() {
 
   const handleStartChallenge = (
     challenge: Challenge,
-    options?: { durationMinutes?: number; deckData?: ParsedDeck }
+    options?: { durationMinutes?: number; deckData?: ParsedDeck; resumeData?: ParsedResume }
   ) => {
     setPreviewChallenge(null)
     if (options?.deckData) {
       sessionStorage.setItem('voca_deck_data', JSON.stringify(options.deckData))
     } else {
       sessionStorage.removeItem('voca_deck_data')
+    }
+    if (options?.resumeData) {
+      sessionStorage.setItem('voca_resume_data', JSON.stringify(options.resumeData))
+    } else {
+      sessionStorage.removeItem('voca_resume_data')
     }
     const durationParam = options?.durationMinutes ? `&duration=${options.durationMinutes * 60}` : ''
     navigate(`/studio?challengeId=${challenge.id}${durationParam}`)

@@ -1,14 +1,17 @@
 import { useState, useRef } from 'react'
-import { X, ArrowRight, Upload, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
+import { X, ArrowRight, Upload, CheckCircle2, AlertCircle, Loader2, Briefcase } from 'lucide-react'
 import type { Challenge } from '@/domain/challenges/types'
 import ScrollDurationPicker from '@/components/ui/ScrollDurationPicker'
-import { parseDeckFile, type ParsedDeck } from '@/services/documents/deck-parser'
+import { parseDeckFile, parseResumeFile, type ParsedDeck, type ParsedResume } from '@/services/documents/deck-parser'
 
 interface ChallengePreviewModalProps {
   challenge: Challenge | null
   isOpen: boolean
   onClose: () => void
-  onStart: (challenge: Challenge, options?: { durationMinutes?: number; deckData?: ParsedDeck }) => void
+  onStart: (
+    challenge: Challenge,
+    options?: { durationMinutes?: number; deckData?: ParsedDeck; resumeData?: ParsedResume }
+  ) => void
 }
 
 export default function ChallengePreviewModal({
@@ -21,11 +24,14 @@ export default function ChallengePreviewModal({
     return challenge ? Math.max(1, Math.round(challenge.speakingDurationSeconds / 60)) : 1
   })
   const [deckData, setDeckData] = useState<ParsedDeck | null>(null)
+  const [resumeData, setResumeData] = useState<ParsedResume | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   if (!isOpen || !challenge) return null
+
+  const isResume = challenge.uploadType === 'resume'
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -33,11 +39,20 @@ export default function ChallengePreviewModal({
     setIsUploading(true)
     setUploadError(null)
     try {
-      const parsed = await parseDeckFile(file)
-      if (parsed.wordCount < 10) {
-        setUploadError('Could not extract text from this file. Try a text outline or export to PDF.')
+      if (isResume) {
+        const parsed = await parseResumeFile(file)
+        if (parsed.wordCount < 10) {
+          setUploadError('Could not extract text from this CV. Try a text format or standard PDF.')
+        } else {
+          setResumeData(parsed)
+        }
       } else {
-        setDeckData(parsed)
+        const parsed = await parseDeckFile(file)
+        if (parsed.wordCount < 10) {
+          setUploadError('Could not extract text from this file. Try a text outline or export to PDF.')
+        } else {
+          setDeckData(parsed)
+        }
       }
     } catch {
       setUploadError('Failed to parse document. Please check the file format.')
@@ -49,7 +64,8 @@ export default function ChallengePreviewModal({
   const handleStart = () => {
     onStart(challenge, {
       durationMinutes: duration,
-      deckData: deckData || undefined
+      deckData: deckData || undefined,
+      resumeData: resumeData || undefined
     })
   }
 
@@ -83,23 +99,24 @@ export default function ChallengePreviewModal({
           </p>
         </div>
 
-        {/* Optional Duration Picker (1 to 5 min horizontal scroll wheel) */}
+        {/* Tactile 1-5min Horizontal Ruler Scrubber */}
         {challenge.allowedDurationsMinutes && challenge.allowedDurationsMinutes.length > 1 && (
           <div className="pt-1">
             <ScrollDurationPicker
               value={duration}
               onChange={setDuration}
-              options={challenge.allowedDurationsMinutes}
+              min={1}
+              max={5}
             />
           </div>
         )}
 
-        {/* Pitch Deck File Upload Dropzone (for pitch-deck drills) */}
+        {/* Document Upload Dropzone (for Pitch Deck or CV / Resume) */}
         {challenge.supportsUpload && (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-voca-muted font-display">
-                Upload Pitch Deck (PDF, PPTX, TXT)
+                {isResume ? 'Upload CV / Resume (PDF, TXT)' : 'Upload Pitch Deck (PDF, PPTX, TXT)'}
               </span>
               <span className="text-[10px] text-voca-muted">Max 15MB</span>
             </div>
@@ -107,12 +124,12 @@ export default function ChallengePreviewModal({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".pdf,.pptx,.ppt,.txt,.md"
+              accept=".pdf,.pptx,.ppt,.docx,.txt,.md"
               onChange={handleFileUpload}
               className="hidden"
             />
 
-            {!deckData ? (
+            {!deckData && !resumeData ? (
               <div
                 onClick={() => fileInputRef.current?.click()}
                 className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-colors ${
@@ -124,16 +141,22 @@ export default function ChallengePreviewModal({
                 {isUploading ? (
                   <div className="flex items-center justify-center gap-2 text-xs font-bold text-voca-primary font-display py-2">
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Parsing deck outline...</span>
+                    <span>{isResume ? 'Analyzing CV background...' : 'Parsing deck outline...'}</span>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-1.5 py-1">
-                    <Upload className="w-5 h-5 text-voca-muted" />
+                    {isResume ? (
+                      <Briefcase className="w-5 h-5 text-voca-muted" />
+                    ) : (
+                      <Upload className="w-5 h-5 text-voca-muted" />
+                    )}
                     <span className="text-xs font-bold text-voca-ink font-display">
-                      Click to upload pitch deck
+                      {isResume ? 'Click to upload your CV / Resume' : 'Click to upload pitch deck'}
                     </span>
                     <span className="text-[11px] text-voca-muted">
-                      AI analyzes your speech against your slide claims
+                      {isResume
+                        ? 'Simulates a real interview with live follow-up questions tailored to your experience'
+                        : 'AI analyzes your speech against your slide claims'}
                     </span>
                   </div>
                 )}
@@ -144,18 +167,29 @@ export default function ChallengePreviewModal({
                   <div className="flex items-center gap-2 min-w-0">
                     <CheckCircle2 className="w-4 h-4 text-voca-primary shrink-0" />
                     <span className="text-xs font-bold text-voca-ink truncate font-display">
-                      {deckData.fileName}
+                      {isResume ? resumeData?.fileName : deckData?.fileName}
                     </span>
                   </div>
                   <button
-                    onClick={() => setDeckData(null)}
+                    onClick={() => {
+                      setDeckData(null)
+                      setResumeData(null)
+                    }}
                     type="button"
                     className="text-[11px] text-voca-muted hover:text-voca-ink underline cursor-pointer"
                   >
                     Remove
                   </button>
                 </div>
-                {deckData.slideCues.length > 0 && (
+                {isResume && resumeData && (
+                  <div className="text-[11px] text-voca-muted space-y-1">
+                    <span className="font-semibold text-voca-ink block">Detected Background:</span>
+                    <p className="text-xs text-voca-ink font-display">
+                      {resumeData.rolesAndSkills.join(' · ')}
+                    </p>
+                  </div>
+                )}
+                {!isResume && deckData && deckData.slideCues.length > 0 && (
                   <div className="text-[11px] text-voca-muted space-y-1">
                     <span className="font-semibold text-voca-ink block">Detected Slide Cues:</span>
                     <ul className="list-disc pl-4 space-y-0.5">

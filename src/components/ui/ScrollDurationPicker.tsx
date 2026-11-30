@@ -1,67 +1,177 @@
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState, useCallback } from 'react'
 
 interface ScrollDurationPickerProps {
   value: number // in minutes: 1, 2, 3, 4, 5
   onChange: (val: number) => void
-  options?: number[] // defaults to [1, 2, 3, 4, 5]
+  min?: number // defaults to 1
+  max?: number // defaults to 5
 }
 
 export default function ScrollDurationPicker({
   value,
   onChange,
-  options = [1, 2, 3, 4, 5]
+  min = 1,
+  max = 5
 }: ScrollDurationPickerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const isDraggingRef = useRef(false)
+  const startXRef = useRef(0)
+  const startValueRef = useRef(value)
+  const [internalValue, setInternalValue] = useState(value)
 
-  // Auto-scroll the selected option into center on mount or value change
   useEffect(() => {
-    const container = containerRef.current
-    if (!container) return
-    const activeEl = container.querySelector(`[data-duration="${value}"]`) as HTMLElement | null
-    if (activeEl) {
-      activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
-    }
+    setInternalValue(value)
   }, [value])
 
+  const clampMinutes = (v: number) => Math.max(min, Math.min(max, Math.round(v)))
+
+  // Handle direct click or drag on the ruler
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    isDraggingRef.current = true
+    startXRef.current = e.clientX
+    startValueRef.current = internalValue
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return
+    const deltaX = e.clientX - startXRef.current
+    // Sensitivity: 50px drag corresponds to 1 minute change
+    const deltaMins = deltaX / 50
+    const nextVal = clampMinutes(startValueRef.current + deltaMins)
+    if (nextVal !== internalValue) {
+      setInternalValue(nextVal)
+      onChange(nextVal)
+    }
+  }
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    isDraggingRef.current = false
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    } catch {
+      // ignore
+    }
+  }
+
+  // Handle wheel scrolling over the ruler
+  const handleWheel = useCallback(
+    (e: React.WheelEvent<HTMLDivElement>) => {
+      e.preventDefault()
+      const direction = e.deltaX !== 0 ? Math.sign(e.deltaX) : Math.sign(e.deltaY)
+      const nextVal = clampMinutes(internalValue + direction)
+      if (nextVal !== internalValue) {
+        setInternalValue(nextVal)
+        onChange(nextVal)
+      }
+    },
+    [internalValue, onChange]
+  )
+
+  // Slider change helper
+  const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextVal = parseInt(e.target.value, 10)
+    setInternalValue(nextVal)
+    onChange(nextVal)
+  }
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5 w-full select-none">
+      {/* Header with Large Visual Indicator */}
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-bold uppercase tracking-wider text-voca-muted font-display">
-          Target Duration
+          Speaking Duration
         </span>
-        <span className="text-xs font-bold text-voca-primary font-display tabular-nums">
-          {value} {value === 1 ? 'minute' : 'minutes'}
-        </span>
+        <div className="flex items-baseline gap-1">
+          <span className="font-display font-black text-lg text-voca-primary tabular-nums">
+            {internalValue}
+          </span>
+          <span className="text-xs font-bold text-voca-ink font-display">
+            {internalValue === 1 ? 'minute' : 'minutes'}
+          </span>
+        </div>
       </div>
 
-      {/* Horizontal Scroll Wheel */}
+      {/* Tactile Horizontal Ruler & Scrubber */}
       <div
         ref={containerRef}
-        role="radiogroup"
-        aria-label="Select practice duration"
-        className="flex items-center gap-2 overflow-x-auto py-1 px-1 no-scrollbar scroll-smooth snap-x snap-mandatory select-none"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onWheel={handleWheel}
+        className="relative w-full h-16 rounded-xl bg-voca-surface-low border border-voca-border overflow-hidden cursor-ew-resize flex flex-col justify-end pb-2 px-6 shadow-inner touch-none"
+        title="Drag or scroll horizontally to set speaking duration"
       >
-        {options.map((mins) => {
-          const isSelected = value === mins
-          return (
-            <button
-              key={mins}
-              type="button"
-              data-duration={mins}
-              role="radio"
-              aria-checked={isSelected}
-              onClick={() => onChange(mins)}
-              className={`snap-center shrink-0 h-10 px-4 rounded-xl font-display font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
-                isSelected
-                  ? 'bg-voca-tangerine text-voca-surface border-voca-tangerine shadow-sm scale-105'
-                  : 'bg-voca-surface-low text-voca-muted border-voca-border hover:bg-voca-surface hover:text-voca-ink'
-              }`}
-            >
-              <span>{mins}</span>
-              <span className="text-[10px] font-normal uppercase opacity-80">{mins === 1 ? 'min' : 'mins'}</span>
-            </button>
-          )
-        })}
+        {/* Needle Indicator in Exact Middle */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
+          <div className="w-2.5 h-2 bg-voca-tangerine rounded-b-sm" />
+          <div className="w-0.5 h-9 bg-voca-tangerine shadow-sm" />
+        </div>
+
+        {/* Dynamic Ruler Track */}
+        <div className="relative w-full h-8 flex items-end justify-between z-10 px-1 pointer-events-none">
+          {[1, 2, 3, 4, 5].map((m) => {
+            const isSelected = m === internalValue
+            return (
+              <div
+                key={m}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setInternalValue(m)
+                  onChange(m)
+                }}
+                className="flex flex-col items-center gap-1 cursor-pointer pointer-events-auto transition-transform active:scale-95"
+              >
+                <span
+                  className={`text-[10px] font-display font-extrabold tabular-nums transition-colors ${
+                    isSelected ? 'text-voca-primary scale-110 font-black' : 'text-voca-muted hover:text-voca-ink'
+                  }`}
+                >
+                  {m}m
+                </span>
+                <div
+                  className={`w-0.5 transition-all ${
+                    isSelected
+                      ? 'h-4 bg-voca-primary scale-x-125'
+                      : m === 3
+                      ? 'h-3.5 bg-voca-border'
+                      : 'h-2.5 bg-voca-border/80'
+                  }`}
+                />
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Intermediate Tick Marks */}
+        <div className="absolute bottom-2 left-6 right-6 flex justify-between pointer-events-none opacity-40">
+          {Array.from({ length: 21 }).map((_, i) => (
+            <div
+              key={i}
+              className={`w-px ${i % 5 === 0 ? 'h-3 bg-voca-border' : 'h-1.5 bg-voca-border/60'}`}
+            />
+          ))}
+        </div>
+
+        {/* Hidden Native Range Slider for Full Keyboard & Accessibility */}
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={1}
+          value={internalValue}
+          onChange={handleSliderChange}
+          aria-label="Target speaking duration in minutes"
+          className="absolute inset-0 opacity-0 cursor-ew-resize z-30"
+        />
+      </div>
+
+      {/* Guide text */}
+      <div className="flex justify-between text-[10px] text-voca-muted font-body px-1">
+        <span>1m (Quick take)</span>
+        <span>3m (Balanced)</span>
+        <span>5m (Deep exploration)</span>
       </div>
     </div>
   )

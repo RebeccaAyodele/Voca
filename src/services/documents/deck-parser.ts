@@ -147,3 +147,75 @@ function extractSlideCues(text: string): string[] {
     'Strategic Request & Next Milestones'
   ]
 }
+
+export interface ParsedResume {
+  fileName: string
+  rawText: string
+  rolesAndSkills: string[]
+  followUpQuestions: string[]
+  wordCount: number
+}
+
+export async function parseResumeFile(file: File): Promise<ParsedResume> {
+  const fileName = file.name
+  const ext = fileName.split('.').pop()?.toLowerCase() || ''
+
+  let extractedText = ''
+
+  if (ext === 'txt' || ext === 'md') {
+    extractedText = await file.text()
+  } else if (ext === 'pdf') {
+    extractedText = await parsePdfBinary(file)
+  } else {
+    try {
+      extractedText = await file.text()
+    } catch {
+      extractedText = ''
+    }
+  }
+
+  const clean = extractedText
+    .replace(/[^\x20-\x7E\n\r\t]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  const cappedText = clean.slice(0, MAX_DECK_CHARS)
+  const words = cappedText.split(/\s+/).filter(Boolean)
+
+  const lower = cappedText.toLowerCase()
+  const rolesAndSkills: string[] = []
+
+  const keywords = [
+    'leadership',
+    'management',
+    'engineering',
+    'architecture',
+    'product strategy',
+    'design systems',
+    'growth & analytics',
+    'team building',
+    'stakeholder communication'
+  ]
+  for (const kw of keywords) {
+    if (lower.includes(kw)) {
+      rolesAndSkills.push(kw.charAt(0).toUpperCase() + kw.slice(1))
+    }
+  }
+
+  if (rolesAndSkills.length === 0) {
+    rolesAndSkills.push('Professional Experience', 'Cross-functional Collaboration', 'Problem Solving')
+  }
+
+  const followUpQuestions: string[] = [
+    'Interviewer Follow-up: Could you share a specific time you faced unexpected pushback from stakeholders, and how you responded?',
+    'Interviewer Follow-up: Looking back at that project, what was the most difficult trade-off you had to make?'
+  ]
+
+  return {
+    fileName,
+    rawText: cappedText,
+    rolesAndSkills,
+    followUpQuestions,
+    wordCount: words.length
+  }
+}

@@ -9,10 +9,10 @@ describe('Adaptive Recommendation Engine', () => {
     expect(recPublicSpeaking.isBasedOnHabits).toBe(false)
 
     const recInterview = getAdaptiveRecommendation(null, 'interview-pitch')
-    expect(recInterview.challenge.id).toBe('pitch-deck-presentation')
+    expect(recInterview.challenge.id).toBe('the-mock-interview')
 
     const recClarity = getAdaptiveRecommendation(null, 'clarity-articulation')
-    expect(recClarity.challenge.id).toBe('make-your-point')
+    expect(recClarity.challenge.id).toBe('the-60-second-challenge')
   })
 
   it('recommends pacing & pause drills when previous session was fast (>165 WPM)', () => {
@@ -34,7 +34,7 @@ describe('Adaptive Recommendation Engine', () => {
     const rec = getAdaptiveRecommendation(mockFastSession, 'public-speaking')
     expect(rec.isBasedOnHabits).toBe(true)
     expect(rec.habitObserved).toContain('182 words/min')
-    expect(rec.challenge.id).toBe('make-your-point')
+    expect(rec.challenge.id).toBe('the-60-second-challenge')
   })
 
   it('recommends pause and filler recovery when previous session had high filler percentage', () => {
@@ -56,7 +56,7 @@ describe('Adaptive Recommendation Engine', () => {
     const rec = getAdaptiveRecommendation(mockFillerSession, 'public-speaking')
     expect(rec.isBasedOnHabits).toBe(true)
     expect(rec.habitObserved).toContain('Transition fillers')
-    expect(rec.challenge.id).toBe('recover-gracefully')
+    expect(rec.challenge.id).toBe('the-60-second-challenge')
   })
 
   it('recommends vocal variety when baseline has monotone pitch range (<2.8 semitones)', () => {
@@ -79,7 +79,7 @@ describe('Adaptive Recommendation Engine', () => {
 
     const rec = getAdaptiveRecommendation(mockMonotoneSession, 'public-speaking')
     expect(rec.isBasedOnHabits).toBe(true)
-    expect(rec.challenge.id).toBe('read-it-with-expression')
+    expect(rec.challenge.id).toBe('tell-me-a-story')
     expect(rec.habitObserved).toContain('2.1 semitones')
   })
 
@@ -103,7 +103,7 @@ describe('Adaptive Recommendation Engine', () => {
 
     const rec = getAdaptiveRecommendation(mockUpTalkSession, 'public-speaking')
     expect(rec.isBasedOnHabits).toBe(true)
-    expect(rec.challenge.id).toBe('make-your-point')
+    expect(rec.challenge.id).toBe('the-60-second-challenge')
     expect(rec.habitObserved).toContain('Rising sentence-ending inflections')
   })
 
@@ -127,7 +127,7 @@ describe('Adaptive Recommendation Engine', () => {
 
     const rec = getAdaptiveRecommendation(mockJitterSession, 'public-speaking')
     expect(rec.isBasedOnHabits).toBe(true)
-    expect(rec.challenge.id).toBe('recover-gracefully')
+    expect(rec.challenge.id).toBe('the-mock-interview')
     expect(rec.habitObserved).toContain('72%')
   })
 })

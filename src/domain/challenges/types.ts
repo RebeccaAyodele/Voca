@@ -17,7 +17,7 @@ export interface ChallengeCategory {
   challengeCount: number
 }
 
-export type ChallengeType = 'standard' | 'rapid-fire' | 'storytelling' | 'pitch-deck'
+export type ChallengeType = 'standard' | 'rapid-fire' | 'storytelling' | 'pitch-deck' | 'mock-interview'
 
 export interface Challenge {
   id: string
@@ -36,5 +36,6 @@ export interface Challenge {
   rapidFireIntervalSeconds?: number
   rapidFirePrompts?: string[]
   supportsUpload?: boolean
+  uploadType?: 'pitch-deck' | 'resume'
   allowedDurationsMinutes?: number[]
 }

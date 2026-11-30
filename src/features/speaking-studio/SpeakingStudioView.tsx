@@ -15,7 +15,8 @@ import {
   Info,
   Lock,
   Sparkles,
-  FileText
+  FileText,
+  Briefcase
 } from 'lucide-react'
 import { AudioRecorderEngine } from '@/services/audio/recorder'
 import { saveAudioRecording } from '@/services/persistence/indexed-db'
@@ -24,7 +25,7 @@ import { useAuthStore } from '@/features/auth/authStore'
 import { generateDynamicScenario, type GeneratedScenario } from '@/services/ai/scenario-generator'
 import { SoundformBlob } from './SoundformBlob'
 import type { AudioRecording, RecorderStatus } from '@/services/audio/audio-types'
-import type { ParsedDeck } from '@/services/documents/deck-parser'
+import type { ParsedDeck, ParsedResume } from '@/services/documents/deck-parser'
 
 const BASELINE_PROMPT_OPTIONS = [
   'Think of an idea or project you genuinely care about. Explain why it matters to someone hearing it for the first time.',
@@ -51,6 +52,15 @@ export default function SpeakingStudioView() {
   const [deckData] = useState<ParsedDeck | null>(() => {
     try {
       const raw = sessionStorage.getItem('voca_deck_data')
+      return raw ? JSON.parse(raw) : null
+    } catch {
+      return null
+    }
+  })
+
+  const [resumeData] = useState<ParsedResume | null>(() => {
+    try {
+      const raw = sessionStorage.getItem('voca_resume_data')
       return raw ? JSON.parse(raw) : null
     } catch {
       return null
@@ -107,6 +117,21 @@ export default function SpeakingStudioView() {
   const hookDuration = Math.round(targetDurationSeconds * 0.25)
   const conflictDuration = Math.round(targetDurationSeconds * 0.75)
   const storyPhase = secondsElapsed < hookDuration ? 1 : secondsElapsed < conflictDuration ? 2 : 3
+
+  // Mock Interview calculation
+  const isMockInterview = challenge?.challengeType === 'mock-interview' || Boolean(resumeData)
+  const interviewPhase1Threshold = Math.round(targetDurationSeconds * 0.4)
+  const interviewPhase2Threshold = Math.round(targetDurationSeconds * 0.75)
+  const interviewPhase = secondsElapsed < interviewPhase1Threshold ? 1 : secondsElapsed < interviewPhase2Threshold ? 2 : 3
+
+  const interviewQuestion =
+    interviewPhase === 1
+      ? (resumeData && resumeData.rolesAndSkills.length > 0
+          ? `Walk me through how your experience in ${resumeData.rolesAndSkills[0]} prepared you for high-stakes problem solving, and a concrete result you produced.`
+          : challenge?.speakingPrompt || 'Walk me through a challenging project from your career, your personal actions, and the measurable outcome.')
+      : interviewPhase === 2
+      ? (resumeData?.followUpQuestions?.[0] || 'Interviewer Follow-up: Could you share a specific time you faced unexpected pushback from stakeholders, and how you responded?')
+      : (resumeData?.followUpQuestions?.[1] || 'Interviewer Follow-up: Looking back at that project, what was the most difficult trade-off you had to make?')
 
   const activePrompt = scenario
     ? scenario.prompt
@@ -381,6 +406,8 @@ export default function SpeakingStudioView() {
     if (!recording) return
     const promptValue = isRapidFire
       ? `Rapid Response Drill: ${rapidFirePrompts.slice(0, currentRapidFireIndex + 1).length} questions presented`
+      : isMockInterview
+      ? `AI Mock Interview with follow-up probing: ${interviewQuestion}`
       : activePrompt
 
     const query = new URLSearchParams({
@@ -539,6 +566,33 @@ export default function SpeakingStudioView() {
                   “{challenge?.speakingPrompt || 'Present your pitch deck clearly to the investor committee.'}”
                 </p>
               )}
+            </div>
+          ) : isMockInterview ? (
+            <div className="relative z-10 mt-3 w-full max-w-sm px-4 py-3 rounded-2xl bg-voca-surface/95 backdrop-blur-md border border-voca-border shadow-xs animate-in fade-in space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display flex items-center gap-1.5">
+                  <Briefcase className="w-3.5 h-3.5 text-voca-tangerine" />
+                  {interviewPhase === 1
+                    ? 'Interviewer • Opening Question'
+                    : interviewPhase === 2
+                    ? 'Interviewer • Live Follow-up #1'
+                    : 'Interviewer • Live Follow-up #2'}
+                </span>
+                <span className="text-[10px] font-bold text-voca-muted font-display">
+                  {resumeData ? 'CV Tailored' : 'Behavioral'}
+                </span>
+              </div>
+              <p className="font-display font-bold text-xs sm:text-sm text-voca-ink leading-snug">
+                “{interviewQuestion}”
+              </p>
+              <div className="flex items-center justify-between text-[10px] text-voca-muted pt-1 border-t border-voca-surface-low font-body">
+                <span>{resumeData ? `CV: ${resumeData.fileName}` : 'Use STAR: Situation, Task, Action, Result'}</span>
+                {interviewPhase < 3 && (
+                  <span className="text-voca-primary font-semibold">
+                    Follow-up at {interviewPhase === 1 ? '40%' : '75%'} mark
+                  </span>
+                )}
+              </div>
             </div>
           ) : (
             /* Legible Prompt Reminder (HCI: Recognition Over Recall) */

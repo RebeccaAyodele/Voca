@@ -25,22 +25,22 @@ export function getAdaptiveRecommendation(
   // If no sessions yet, provide onboarding recommendation based on goal
   if (!latestSession) {
     if (primaryGoal === 'interview-pitch') {
-      const c = getChallengeById('pitch-deck-presentation') || CHALLENGES[0]!
+      const c = getChallengeById('the-mock-interview') || CHALLENGES[0]!
       return {
         challenge: c,
         habitObserved: 'New speaker setup',
-        recommendationReason: 'Start by pitching your core proposition clearly to establish your executive baseline.',
-        focusTip: 'State the core problem and your solution in your opening sentences.',
+        recommendationReason: 'Simulate an executive interview with live follow-up questions tailored to your experience.',
+        focusTip: 'State the core problem and your action in your opening sentences.',
         isBasedOnHabits: false
       }
     }
     if (primaryGoal === 'clarity-articulation') {
-      const c = getChallengeById('make-your-point') || CHALLENGES[0]!
+      const c = getChallengeById('the-60-second-challenge') || CHALLENGES[0]!
       return {
         challenge: c,
         habitObserved: 'New speaker setup',
-        recommendationReason: 'Practice structuring opinions with the Point-Reason-Example framework.',
-        focusTip: 'State your opinion clearly before giving supporting reasons.',
+        recommendationReason: 'Practice spontaneous thought sequencing and steady cadence.',
+        focusTip: 'State your perspective clearly before concluding cleanly.',
         isBasedOnHabits: false
       }
     }
@@ -55,7 +55,7 @@ export function getAdaptiveRecommendation(
       }
     }
 
-    const c = CHALLENGES[0]! // The 60-Second Challenge
+    const c = CHALLENGES[0]! // The 60-Second Impromptu Challenge
     return {
       challenge: c,
       habitObserved: 'Vocal baseline kickoff',
@@ -75,11 +75,11 @@ export function getAdaptiveRecommendation(
     latestSession.pitchRangeSemitones > 0 &&
     latestSession.pitchRangeSemitones < 2.8
   ) {
-    const c = getChallengeById('read-it-with-expression') || CHALLENGES[0]!
+    const c = getChallengeById('tell-me-a-story') || CHALLENGES[0]!
     return {
       challenge: c,
       habitObserved: `Monotone pitch variation (${latestSession.pitchRangeSemitones} semitones dynamic range)`,
-      recommendationReason: `In your baseline take, your pitch variation was narrow (${latestSession.pitchRangeSemitones} semitones), which can sound flat or monotone. Today, practice expanding your vocal range with expressive phrasing.`,
+      recommendationReason: `In your baseline take, your pitch variation was narrow (${latestSession.pitchRangeSemitones} semitones), which can sound flat or monotone. Practice expanding your vocal range through narrative tension and resolution.`,
       focusTip: 'Elevate your vocal pitch slightly on key action verbs and emphasize operative nouns.',
       isBasedOnHabits: true
     }
@@ -91,7 +91,7 @@ export function getAdaptiveRecommendation(
   // Needs: Downward declarative cadence and authoritative landing
   // -----------------------------------------------------------
   if (latestSession.endingInflection === 'rising') {
-    const c = getChallengeById('make-your-point') || CHALLENGES[0]!
+    const c = getChallengeById('the-60-second-challenge') || CHALLENGES[0]!
     return {
       challenge: c,
       habitObserved: 'Rising sentence-ending inflections (up-talk)',
@@ -110,11 +110,11 @@ export function getAdaptiveRecommendation(
     latestSession.vocalStabilityScore > 0 &&
     latestSession.vocalStabilityScore < 80
   ) {
-    const c = getChallengeById('recover-gracefully') || CHALLENGES[0]!
+    const c = getChallengeById('the-mock-interview') || CHALLENGES[0]!
     return {
       challenge: c,
       habitObserved: `Vocal tension / jitter (${latestSession.vocalStabilityScore}% stability score)`,
-      recommendationReason: `In your baseline take, your vocal stability score was ${latestSession.vocalStabilityScore}%, indicating slight breath tension or jitter. Practice grounded diaphragmatic pauses to stay composed.`,
+      recommendationReason: `In your baseline take, your vocal stability score was ${latestSession.vocalStabilityScore}%, indicating slight breath tension or jitter. Practice grounded diaphragmatic pauses to stay composed under pressure.`,
       focusTip: 'Inhale quietly through your nose into your belly before speaking, and embrace silent pauses.',
       isBasedOnHabits: true
     }
@@ -125,11 +125,11 @@ export function getAdaptiveRecommendation(
   // Needs: Pacing control, deliberate pauses, down-talk cadence
   // -----------------------------------------------------------
   if (latestSession.wordsPerMinute > 165) {
-    const c = getChallengeById('make-your-point') || CHALLENGES[0]!
+    const c = getChallengeById('the-60-second-challenge') || CHALLENGES[0]!
     return {
       challenge: c,
       habitObserved: `Brisk talking speed (${latestSession.wordsPerMinute} words/min)`,
-      recommendationReason: `In your last take, your cadence was fast (${latestSession.wordsPerMinute} WPM). Today, focus on inserting a calm 1-second breath pause after every key point.`,
+      recommendationReason: `In your last take, your cadence was fast (${latestSession.wordsPerMinute} WPM). Focus on inserting a calm 1-second breath pause after every key point.`,
       focusTip: 'Plant a clean pause after stating your opinion before moving to your reason.',
       isBasedOnHabits: true
     }
@@ -140,7 +140,7 @@ export function getAdaptiveRecommendation(
   // Needs: Replacing verbal crutches with silent pauses
   // -----------------------------------------------------------
   if (latestSession.fillerPercentage > 3 || latestSession.fillerCount >= 2) {
-    const c = getChallengeById('recover-gracefully') || getChallengeById('the-60-second-challenge') || CHALLENGES[0]!
+    const c = getChallengeById('the-60-second-challenge') || CHALLENGES[0]!
     return {
       challenge: c,
       habitObserved: `Transition fillers (${latestSession.fillerCount} detected in last session)`,
@@ -167,24 +167,24 @@ export function getAdaptiveRecommendation(
 
   // -----------------------------------------------------------
   // HABIT ANALYSIS 7: Good Pace & Low Fillers
-  // Needs: Advanced storytelling or elevator pitch mastery
+  // Needs: Advanced storytelling or pitch deck presentation
   // -----------------------------------------------------------
   if (primaryGoal === 'interview-pitch') {
-    const c = getChallengeById('the-elevator-pitch') || CHALLENGES[0]!
+    const c = getChallengeById('pitch-deck-presentation') || CHALLENGES[0]!
     return {
       challenge: c,
       habitObserved: 'Solid pacing foundation',
-      recommendationReason: 'Your delivery rhythm is steady. Now practice high-impact conciseness: articulate a problem and value proposition in 45 seconds.',
-      focusTip: 'Hook your listener in the first 10 seconds before detailing the solution.',
+      recommendationReason: 'Your delivery rhythm is steady. Now practice presenting your deck claims clearly to an investor committee.',
+      focusTip: 'Hook your listener in the first 15 seconds before detailing your solution.',
       isBasedOnHabits: true
     }
   }
 
-  const c = getChallengeById('tell-me-a-story') || getChallengeById('the-mini-presentation') || CHALLENGES[0]!
+  const c = getChallengeById('tell-me-a-story') || CHALLENGES[0]!
   return {
     challenge: c,
     habitObserved: 'Balanced rhythm & clear flow',
-    recommendationReason: 'With your pacing balanced, step up to narrative structure: guide listeners through context, turning point, and takeaway.',
+    recommendationReason: 'With your pacing balanced, step up to narrative structure: guide listeners through hook, conflict, and takeaway.',
     focusTip: 'Vary your voice slightly when describing the turning point.',
     isBasedOnHabits: true
   }

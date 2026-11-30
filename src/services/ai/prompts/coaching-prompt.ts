@@ -6,11 +6,16 @@ export interface ChallengePromptContext {
   mission: string
   skillsAssessed: string[]
   prompt?: string
-  challengeType?: 'standard' | 'rapid-fire' | 'storytelling' | 'pitch-deck'
+  challengeType?: 'standard' | 'rapid-fire' | 'storytelling' | 'pitch-deck' | 'mock-interview'
   rapidFirePrompts?: string[]
   deckData?: {
     fileName: string
     slideCues: string[]
+    rawText: string
+  }
+  resumeData?: {
+    fileName: string
+    rolesAndSkills: string[]
     rawText: string
   }
 }
@@ -82,20 +87,12 @@ Evaluate for PITCH DECK ALIGNMENT, AUDIENCE FIT & INVESTOR CONVICTION:
 - Audience adaptation: tailored tone suitable for an investor or stakeholder committee.
 - Investor conviction: steady, confident cadence without rambling or defensive qualifiers.`,
 
-  'read-it-with-expression': `
-Evaluate for PITCH VARIETY & ARTICULATION:
-- Dynamic inflection avoiding flat delivery.
-- Crisp transitions and deliberate pauses at periods.`,
-
   'the-mock-interview': `
-Evaluate for COMPOSED AUTHORITY UNDER PRESSURE:
-- Diaphragmatic vocal stability (minimal nervous tremor / low jitter).
-- Steady 130-155 WPM pace projecting executive presence.`,
-
-  'recover-gracefully': `
-Evaluate for BREATH COMPOSURE UNDER PRESSURE:
-- Taking a calm 1-second silent breath instead of apologetic filler noises.
-- Steady vocal stability maintained throughout.`
+Evaluate for EXECUTIVE BEHAVIORAL INTERVIEW PRESENCE & STAR RIGOR:
+- Structured Answers using STAR (Situation, Task, Action, Result) with 60% of focus on personal Actions.
+- Adaptability to follow-up probing questions: how smoothly did the candidate transition when the interviewer intervened?
+- CV alignment: faithfulness to the background claimed without defensive over-justification.
+- Vocal composure: diaphragmatic stability, low tremor/low jitter under pressure.`
 }
 
 /**
@@ -145,12 +142,21 @@ ${challengeContext.rapidFirePrompts?.map((p, i) => `  - Q${i + 1}: ${p}`).join('
 * Note descriptive phrasing and emotional pitch inflection.\n`
     : ''
 
+  const resumeSection = challengeContext?.resumeData
+    ? `\nCANDIDATE CV / RESUME CONTEXT (UPLOADED BY SPEAKER):
+Document: ${challengeContext.resumeData.fileName}
+Extracted Background & Skills: ${challengeContext.resumeData.rolesAndSkills.join(', ')}
+CV Text Extract:
+"${challengeContext.resumeData.rawText.slice(0, 1500)}"
+* Special Evaluation: Measure how faithfully the candidate backs up their resume claims using the STAR structure (Situation, Task, Action, Result) and how smoothly they handle interviewer follow-up questions.\n`
+    : ''
+
   return `You are Voca's Executive AI Speech & Communication Diagnostic Agent.
 Your mission is to understand what the speaker said, how they said it, and deeply REASON across their verbal expression, thought organisation, and vocal delivery.
 
 TOPIC / PROMPT ADDRESSED:
 "${topicName}"
-${deckSection}${rapidFireSection}${storytellingSection}
+${deckSection}${rapidFireSection}${storytellingSection}${resumeSection}
 SPOKEN WORDS & TRANSCRIPT:
 ${transcript && transcript.trim().length > 0 ? `"${transcript}"` : '(Transcript not captured by browser Speech API; evaluate from acoustic telemetry and topic alignment)'}
 

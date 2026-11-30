@@ -8,12 +8,12 @@ import {
 } from './catalog'
 
 describe('Challenges Catalog', () => {
-  it('contains exactly 12 structured challenges', () => {
-    expect(CHALLENGES.length).toBe(12)
+  it('contains exactly 5 interactive drills', () => {
+    expect(CHALLENGES.length).toBe(5)
   })
 
-  it('contains exactly 8 core communication categories', () => {
-    expect(CHALLENGE_CATEGORIES.length).toBe(8)
+  it('contains exactly 3 core communication categories', () => {
+    expect(CHALLENGE_CATEGORIES.length).toBe(3)
   })
 
   it('every challenge has valid category, mission, prompt, focus points, and skills', () => {
@@ -34,7 +34,7 @@ describe('Challenges Catalog', () => {
   it('retrieves challenge by id correctly', () => {
     const challenge = getChallengeById('the-60-second-challenge')
     expect(challenge).toBeDefined()
-    expect(challenge?.title).toBe('The 60-Second Challenge')
+    expect(challenge?.title).toBe('The 60-Second Impromptu Challenge')
     expect(challenge?.difficulty).toBe('Beginner')
     expect(challenge?.skillsAssessed).toContain('Fluency')
   })
