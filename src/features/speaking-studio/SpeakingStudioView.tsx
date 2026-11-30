@@ -739,7 +739,7 @@ export default function SpeakingStudioView() {
         {/* Top Header */}
         <header className="flex items-center justify-between w-full mb-4">
           <button
-            onClick={() => navigate(isChallengeMode ? '/challenges' : '/onboarding/goals')}
+            onClick={() => navigate(isChallengeMode ? '/challenges' : '/dashboard')}
             className="flex items-center justify-center w-10 h-10 rounded-full bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
             type="button"
             aria-label="Go back"
@@ -747,19 +747,19 @@ export default function SpeakingStudioView() {
             <ArrowLeft className="w-5 h-5 text-voca-ink" />
           </button>
           <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display bg-voca-tangerine-subtle px-3 py-1 rounded-full">
-            {challenge ? challenge.title : 'Baseline Setup'}
+            {challenge ? challenge.title : 'Speaking Studio'}
           </span>
         </header>
 
         {/* Editorial Headline */}
         <div className="flex flex-col mb-4">
           <h1 className="font-display text-3xl font-extrabold text-voca-ink leading-tight">
-            {challenge ? challenge.title : 'Capture your vocal baseline'}
+            {challenge ? challenge.title : 'Freeform Speaking Practice'}
           </h1>
           <p className="text-sm text-voca-muted mt-1 leading-relaxed font-body">
             {challenge
               ? challenge.tagline
-              : 'Speak naturally to capture cadence, pitch variance, and speech rhythm.'}
+              : 'Speak naturally on any topic to measure your talking speed, pitch range, and vocal stability.'}
           </p>
         </div>
 

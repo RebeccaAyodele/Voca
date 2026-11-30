@@ -105,7 +105,7 @@ export default function AnalysisResultsView() {
           id: 'session-' + Date.now().toString(36),
           recId: rec.id,
           challengeId: challenge?.id,
-          challengeTitle: challenge?.title || 'Vocal Baseline',
+          challengeTitle: challenge?.title || 'Speaking Drill',
           createdAt: new Date().toISOString(),
           wordsPerMinute: sig.estimatedWpm,
           wordCount: Math.round((sig.estimatedWpm / 60) * sig.speakingDurationSeconds),
@@ -283,7 +283,7 @@ export default function AnalysisResultsView() {
             <ArrowLeft className="w-5 h-5 text-voca-ink" />
           </button>
           <span className="font-display font-bold text-xs uppercase tracking-wider text-voca-primary bg-voca-tangerine-subtle/60 px-3 py-1 rounded-full">
-            {challenge ? challenge.title : 'Acoustic Baseline Complete'}
+            {challenge ? challenge.title : 'Speech Analysis Complete'}
           </span>
         </header>
 

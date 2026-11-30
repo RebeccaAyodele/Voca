@@ -44,11 +44,11 @@ export const CoachingFeedbackSchema = z.object({
 export type CoachingFeedback = z.infer<typeof CoachingFeedbackSchema>
 
 export async function generateCoachingFeedback(
-  arg1: AudioSignalMetrics | string,
-  arg2?: string[] | unknown,
-  arg3?: ChallengeContext | AudioSignalMetrics,
-  arg4?: string | string[],
-  arg5?: ChallengeContext
+  arg1: unknown,
+  arg2?: unknown,
+  arg3?: unknown,
+  arg4?: unknown,
+  arg5?: unknown
 ): Promise<CoachingFeedback> {
   const startTime = Date.now()
 
@@ -78,13 +78,13 @@ export async function generateCoachingFeedback(
       pitchContour: [0.5],
       analysisVersion: '2.0.0'
     }
-    userGoals = Array.isArray(arg4) ? arg4 : ['public-speaking']
-    challengeContext = arg5
-    promptTopic = arg1
+    userGoals = Array.isArray(arg4) ? (arg4 as string[]) : ['public-speaking']
+    challengeContext = arg5 as ChallengeContext | undefined
+    promptTopic = typeof arg1 === 'string' ? arg1 : undefined
   } else {
     // Modern acoustic invocation: (signalMetrics, userGoals, challengeContext, promptTopic)
-    signalMetrics = arg1
-    userGoals = Array.isArray(arg2) ? arg2 : ['public-speaking']
+    signalMetrics = arg1 as AudioSignalMetrics
+    userGoals = Array.isArray(arg2) ? (arg2 as string[]) : ['public-speaking']
     challengeContext = arg3 as ChallengeContext | undefined
     promptTopic = typeof arg4 === 'string' ? arg4 : undefined
   }
@@ -159,48 +159,48 @@ export async function generateCoachingFeedback(
   const pacingReview = isPaceFast
     ? `Your talking speed was brisk at ${signalMetrics.estimatedWpm} words/min; taking a breath between thoughts will give them more impact.`
     : isPaceSlow
-    ? `Your talking speed was deliberate at ${signalMetrics.estimatedWpm} words/min, giving your listener time to absorb each concept.`
-    : `Your talking speed was balanced at ${signalMetrics.estimatedWpm} words/min, right in the natural conversational sweet spot.`
+      ? `Your talking speed was deliberate at ${signalMetrics.estimatedWpm} words/min, giving your listener time to absorb each concept.`
+      : `Your talking speed was balanced at ${signalMetrics.estimatedWpm} words/min, right in the natural conversational sweet spot.`
 
   const fallbackStrengths = [
     isHighlyStable
       ? {
-          title: 'Grounded Vocal Stability',
-          observation:
-            'Your vocal cords showed steady diaphragmatic breath support with minimal tension tremor.',
-          evidence: `${signalMetrics.vocalStabilityScore}% vocal stability score with low micro-jitter.`
-        }
+        title: 'Grounded Vocal Stability',
+        observation:
+          'Your vocal cords showed steady diaphragmatic breath support with minimal tension tremor.',
+        evidence: `${signalMetrics.vocalStabilityScore}% vocal stability score with low micro-jitter.`
+      }
       : {
-          title: 'Natural Pausing Room',
-          observation: 'You gave your listener space to process thoughts with deliberate silence.',
-          evidence: `${signalMetrics.pauseCount} natural breath pauses averaging ${signalMetrics.averagePauseDuration}s.`
-        },
+        title: 'Natural Pausing Room',
+        observation: 'You gave your listener space to process thoughts with deliberate silence.',
+        evidence: `${signalMetrics.pauseCount} natural breath pauses averaging ${signalMetrics.averagePauseDuration}s.`
+      },
     !isMonotone
       ? {
-          title: 'Engaging Pitch Inflection',
-          observation:
-            'You naturally varied your vocal pitch to highlight key ideas instead of speaking in a flat tone.',
-          evidence: `${signalMetrics.pitchDynamicRangeSemitones} semitones dynamic pitch range.`
-        }
+        title: 'Engaging Pitch Inflection',
+        observation:
+          'You naturally varied your vocal pitch to highlight key ideas instead of speaking in a flat tone.',
+        evidence: `${signalMetrics.pitchDynamicRangeSemitones} semitones dynamic pitch range.`
+      }
       : {
-          title: 'Steady Delivery Cadence',
-          observation: 'Maintained continuous momentum throughout the exercise.',
-          evidence: `Spoke across ${signalMetrics.speakingDurationSeconds}s with consistent vocal energy.`
-        }
+        title: 'Steady Delivery Cadence',
+        observation: 'Maintained continuous momentum throughout the exercise.',
+        evidence: `Spoke across ${signalMetrics.speakingDurationSeconds}s with consistent vocal energy.`
+      }
   ]
 
   const fallbackImprovements = [
     isMonotone
       ? {
-          area: 'Vocal Melody & Variety',
-          observation:
-            'Your pitch remained in a narrow range. Monotone delivery can cause listeners to tune out after 30 seconds.',
-          recommendation:
-            'Lift your pitch slightly when introducing a new idea, and let it fall when concluding.',
-          evidence: `${signalMetrics.pitchDynamicRangeSemitones} semitones pitch range (target: 3.5–7.0 semitones).`
-        }
+        area: 'Vocal Melody & Variety',
+        observation:
+          'Your pitch remained in a narrow range. Monotone delivery can cause listeners to tune out after 30 seconds.',
+        recommendation:
+          'Lift your pitch slightly when introducing a new idea, and let it fall when concluding.',
+        evidence: `${signalMetrics.pitchDynamicRangeSemitones} semitones pitch range (target: 3.5–7.0 semitones).`
+      }
       : isUpTalk
-      ? {
+        ? {
           area: 'Definitive Sentence Endings',
           observation:
             'Your pitch tilted upward at the end of sentences, making statements sound like questions.',
@@ -208,21 +208,21 @@ export async function generateCoachingFeedback(
             'Drop your pitch by a half-step on your final word to signal confidence and authority.',
           evidence: 'Rising terminal pitch inflection detected.'
         }
-      : isPaceFast
-      ? {
-          area: 'Breath Room Between Ideas',
-          observation: 'Rushing through transitions without letting thoughts land.',
-          recommendation:
-            'Plant a full stop after your first sentence and take a silent breath before moving on.',
-          evidence: `${signalMetrics.estimatedWpm} WPM speaking pace.`
-        }
-      : {
-          area: 'Diaphragmatic Breath Grounding',
-          observation: 'Minor vocal tension detected in upper register.',
-          recommendation:
-            'Exhale fully and inhale through your belly before speaking to deepen resonance.',
-          evidence: `${signalMetrics.vocalJitterPercent}% vocal micro-perturbation.`
-        }
+        : isPaceFast
+          ? {
+            area: 'Breath Room Between Ideas',
+            observation: 'Rushing through transitions without letting thoughts land.',
+            recommendation:
+              'Plant a full stop after your first sentence and take a silent breath before moving on.',
+            evidence: `${signalMetrics.estimatedWpm} WPM speaking pace.`
+          }
+          : {
+            area: 'Diaphragmatic Breath Grounding',
+            observation: 'Minor vocal tension detected in upper register.',
+            recommendation:
+              'Exhale fully and inhale through your belly before speaking to deepen resonance.',
+            evidence: `${signalMetrics.vocalJitterPercent}% vocal micro-perturbation.`
+          }
   ]
 
   return {
@@ -234,17 +234,17 @@ export async function generateCoachingFeedback(
     improvements: fallbackImprovements,
     nextExercise: isMonotone
       ? {
-          title: 'The Pitch Lift Drill',
-          instruction:
-            'Speak a 30-second thought, deliberately emphasizing the most important word in each sentence with a higher pitch.',
-          targetDurationSeconds: 30
-        }
+        title: 'The Pitch Lift Drill',
+        instruction:
+          'Speak a 30-second thought, deliberately emphasizing the most important word in each sentence with a higher pitch.',
+        targetDurationSeconds: 30
+      }
       : {
-          title: 'The One-Second Breath Pause',
-          instruction:
-            'Speak for 30 seconds, inserting a clean, silent breath pause after your opening sentence.',
-          targetDurationSeconds: 30
-        },
+        title: 'The One-Second Breath Pause',
+        instruction:
+          'Speak for 30 seconds, inserting a clean, silent breath pause after your opening sentence.',
+        targetDurationSeconds: 30
+      },
     inferenceMetadata: {
       requestedMode: 'PREFER_ON_DEVICE',
       actualSource,

@@ -112,7 +112,7 @@ ACOUSTIC MEASUREMENTS (MEASURED ON-DEVICE VIA DSP):
 - Vocal Stability Score: ${signalMetrics.vocalStabilityScore}/100 (Jitter: ${signalMetrics.vocalJitterPercent}%)
 - Sentence Ending Cadence: ${signalMetrics.endingInflection === 'falling' ? 'Downward authority' : signalMetrics.endingInflection === 'rising' ? 'Rising up-talk (questioning tone)' : 'Neutral transition'}
 - Primary Goals: ${Array.isArray(userGoals) ? userGoals.join(', ') : 'Speaking Confidence'}
-${challengeContext ? `- Drill: "${challengeContext.title}" (${challengeContext.mission})` : '- Mode: Vocal Baseline Assessment'}
+${challengeContext ? `- Drill: "${challengeContext.title}" (${challengeContext.mission})` : '- Mode: Freeform Speaking Practice'}
 - Topic Explored: "${topicName}"
 ${specificGuide ? `\nDrill Evaluation Rubric:\n${specificGuide}` : ''}
 

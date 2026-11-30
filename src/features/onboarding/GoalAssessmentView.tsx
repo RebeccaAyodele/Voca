@@ -62,9 +62,9 @@ export default function GoalAssessmentView() {
     try {
       setSaving(true)
       await updateGoals(selectedGoals)
-      navigate('/studio')
+      navigate('/dashboard')
     } catch {
-      navigate('/studio')
+      navigate('/dashboard')
     } finally {
       setSaving(false)
     }
@@ -168,8 +168,17 @@ export default function GoalAssessmentView() {
           type="button"
           className="w-full h-13 sm:h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-voca-tangerine/25 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
         >
-          <span>{saving ? 'Saving goals...' : 'Continue to baseline'}</span>
+          <span>{saving ? 'Saving goals...' : 'Continue to Dashboard'}</span>
           <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+        </button>
+
+        {/* Skip Baseline Option */}
+        <button
+          type="button"
+          onClick={() => navigate('/dashboard')}
+          className="text-xs font-semibold text-voca-muted hover:text-voca-ink py-0.5 transition-colors cursor-pointer"
+        >
+          Skip and go to Dashboard
         </button>
 
         {/* Helper Context Text */}

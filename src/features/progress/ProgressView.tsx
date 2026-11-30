@@ -513,12 +513,12 @@ export default function ProgressView() {
               )}
               <div className="flex-1">
                 <span className="text-xs font-bold text-voca-ink block font-display">
-                  Vocal Baseline Captured
+                  First Practice Drill Completed
                 </span>
                 <span className="text-[11px] text-voca-muted font-body">
                   {hasBaselineMilestone
                     ? 'Calibrated cadence, natural rhythm, and starting speed.'
-                    : 'Record your first practice take to capture your baseline.'}
+                    : 'Record your first practice take to start tracking shifts.'}
                 </span>
               </div>
             </div>
