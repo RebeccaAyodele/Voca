@@ -1,7 +1,7 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app'
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyAGGN1e0WQY_wcXr6TxfkT1qfktFazHDi0',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'voca-coach-fe63e.firebaseapp.com',
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'voca-coach-fe63e',
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'voca-coach-fe63e.firebasestorage.app',
