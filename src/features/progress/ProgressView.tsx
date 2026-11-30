@@ -122,7 +122,7 @@ export default function ProgressView() {
   const progressPercent = Math.min(100, Math.round((milestonesEarnedCount / totalCoreMilestones) * 100))
 
   return (
-    <div className="px-4 sm:px-6 py-6 max-w-xl mx-auto space-y-7 pb-20">
+    <div className="px-4 sm:px-6 py-6 max-w-xl mx-auto space-y-6 flex-1 flex flex-col w-full pb-8">
       {/* Top Header */}
       <div>
         <button

@@ -23,7 +23,7 @@ export default function AppLayout() {
 
   if (isStudio) {
     return (
-      <div className="bg-voca-canvas text-voca-ink min-h-screen">
+      <div className="bg-voca-canvas text-voca-ink h-[100dvh] max-h-[100dvh] overflow-hidden">
         <Outlet />
       </div>
     )
@@ -40,11 +40,11 @@ export default function AppLayout() {
   const userInitial = displayName.charAt(0).toUpperCase()
 
   return (
-    <div className="bg-voca-canvas text-voca-ink min-h-screen flex">
+    <div className="bg-voca-canvas text-voca-ink h-[100dvh] max-h-[100dvh] flex overflow-hidden">
       {/* ========================================================= */}
       {/* DESKTOP LEFT SIDEBAR NAVIGATION (md: and up)               */}
       {/* ========================================================= */}
-      <aside className="hidden md:flex md:w-64 lg:w-72 fixed inset-y-0 left-0 z-40 flex-col justify-between bg-voca-surface border-r border-voca-border p-6 shadow-xs select-none">
+      <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 h-full flex-col justify-between bg-voca-surface border-r border-voca-border p-6 shadow-xs select-none overflow-y-auto">
         <div className="space-y-6">
           {/* Brand Logo & Wordmark */}
           <div
@@ -154,10 +154,10 @@ export default function AppLayout() {
       {/* ========================================================= */}
       {/* MAIN CONTENT AREA                                         */}
       {/* ========================================================= */}
-      <div className="flex-1 md:pl-64 lg:pl-72 flex flex-col min-h-screen">
+      <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden">
         {/* Mobile-Only Top Header (< md) */}
-        <header className="md:hidden sticky top-0 z-40 bg-voca-canvas/90 backdrop-blur-md border-b border-voca-border">
-          <div className="px-4 sm:px-6 h-16 flex items-center justify-between">
+        <header className="md:hidden shrink-0 z-40 bg-voca-canvas/90 backdrop-blur-md border-b border-voca-border">
+          <div className="px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
             <div
               onClick={() => navigate('/dashboard')}
               className="flex items-center gap-2.5 cursor-pointer"
@@ -194,33 +194,31 @@ export default function AppLayout() {
         </header>
 
         {/* Content Outlet */}
-        <main className="flex-1 pb-24 md:pb-12 pt-2 md:pt-6 w-full max-w-5xl mx-auto">
+        <main className="flex-1 overflow-y-auto w-full max-w-5xl mx-auto flex flex-col">
           <Outlet />
         </main>
-      </div>
 
-      {/* ========================================================= */}
-      {/* MOBILE BOTTOM NAVIGATION BAR (< md)                       */}
-      {/* ========================================================= */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-voca-surface/95 backdrop-blur-md border-t border-voca-border flex items-center justify-around py-2.5 px-3 shadow-lg">
-        {navLinks.map((link) => {
-          const Icon = link.icon
-          return (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-1 py-1 px-4 rounded-xl transition-all ${
-                  isActive ? 'text-voca-primary font-bold' : 'text-voca-muted'
-                }`
-              }
-            >
-              <Icon className="w-5 h-5" />
-              <span className="text-[11px] font-display font-semibold">{link.label}</span>
-            </NavLink>
-          )
-        })}
-      </nav>
+        {/* MOBILE BOTTOM NAVIGATION BAR (< md) */}
+        <nav className="md:hidden shrink-0 z-40 bg-voca-surface/95 backdrop-blur-md border-t border-voca-border flex items-center justify-around py-2 px-3 shadow-lg">
+          {navLinks.map((link) => {
+            const Icon = link.icon
+            return (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) =>
+                  `flex flex-col items-center gap-1 py-1 px-4 rounded-xl transition-all ${
+                    isActive ? 'text-voca-primary font-bold' : 'text-voca-muted'
+                  }`
+                }
+              >
+                <Icon className="w-5 h-5" />
+                <span className="text-[11px] font-display font-semibold">{link.label}</span>
+              </NavLink>
+            )
+          })}
+        </nav>
+      </div>
 
       {/* Slide-over Hybrid Diagnostics Drawer */}
       <HybridDiagnosticsDrawer

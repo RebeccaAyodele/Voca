@@ -50,7 +50,7 @@ export default function DashboardView() {
   const todayChallenge = rec.challenge
 
   return (
-    <div className="px-4 sm:px-8 py-8 max-w-3xl mx-auto space-y-6 pb-28 md:pb-12">
+    <div className="px-4 sm:px-8 py-6 max-w-3xl mx-auto space-y-6 flex-1 flex flex-col w-full pb-8">
       {/* PWA Install Action */}
       <PwaInstallPrompt />
 

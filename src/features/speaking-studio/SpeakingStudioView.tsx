@@ -359,7 +359,7 @@ export default function SpeakingStudioView() {
   // ==========================================
   if (step === 'recording') {
     return (
-      <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between overflow-hidden select-none relative">
+      <div className="bg-voca-canvas text-voca-ink h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden select-none relative">
         {/* Minimal Top Bar (Exit action + live timer pill + prompt info toggle) */}
         <header className="w-full z-50 pt-safe px-6 flex items-center justify-between">
           <div className="h-16 flex items-center justify-between w-full max-w-md mx-auto">
@@ -543,7 +543,7 @@ export default function SpeakingStudioView() {
     const prepProgress = ((initialPrepSeconds - prepSecondsLeft) / initialPrepSeconds) * 100
 
     return (
-      <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-5 sm:px-8 py-6 max-w-lg mx-auto">
+      <div className="bg-voca-canvas text-voca-ink h-[100dvh] max-h-[100dvh] flex flex-col justify-between px-4 sm:px-8 py-4 sm:py-6 max-w-lg mx-auto overflow-hidden select-none">
         <header className="flex items-center justify-between w-full mb-4">
           <button
             onClick={() => {
@@ -635,7 +635,7 @@ export default function SpeakingStudioView() {
   // ==========================================
   if (step === 'review') {
     return (
-      <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-5 sm:px-8 py-6 max-w-lg mx-auto">
+      <div className="bg-voca-canvas text-voca-ink h-[100dvh] max-h-[100dvh] flex flex-col justify-between px-4 sm:px-8 py-4 sm:py-6 max-w-lg mx-auto overflow-hidden select-none">
         <header className="flex items-center justify-between w-full mb-4">
           <button
             onClick={handleDiscard}
@@ -732,7 +732,7 @@ export default function SpeakingStudioView() {
   // Shows topic/prompt BEFORE the 15-second countdown begins!
   // ==========================================
   return (
-    <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-5 sm:px-8 py-6 max-w-lg mx-auto">
+    <div className="bg-voca-canvas text-voca-ink h-[100dvh] max-h-[100dvh] flex flex-col justify-between px-4 sm:px-8 py-4 sm:py-6 max-w-lg mx-auto overflow-y-auto sm:overflow-hidden select-none">
       <div className="flex flex-col w-full pb-4 select-none">
         {/* Top Header */}
         <header className="flex items-center justify-between w-full mb-4">

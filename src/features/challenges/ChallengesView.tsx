@@ -52,7 +52,7 @@ export default function ChallengesView() {
   }
 
   return (
-    <div className="px-4 sm:px-6 py-8 max-w-xl sm:max-w-4xl mx-auto space-y-6 pb-28 md:pb-12">
+    <div className="px-4 sm:px-6 py-6 max-w-xl sm:max-w-4xl mx-auto space-y-6 flex-1 flex flex-col w-full pb-8">
       {/* View Header */}
       <div>
         <span className="text-xs font-bold uppercase tracking-wider text-voca-muted font-display block mb-1">

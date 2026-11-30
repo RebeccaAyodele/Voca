@@ -182,7 +182,7 @@ export default function AnalysisResultsView() {
 
   if (loading) {
     return (
-      <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col items-center justify-center px-6 max-w-lg mx-auto text-center">
+      <div className="bg-voca-canvas text-voca-ink h-[100dvh] max-h-[100dvh] flex flex-col items-center justify-center px-6 max-w-lg mx-auto text-center overflow-hidden select-none">
         <div className="relative w-20 h-20 mb-8 flex items-center justify-center">
           <div className="absolute inset-0 rounded-full bg-voca-tangerine/20 animate-ping" />
           <div className="relative w-16 h-16 rounded-full bg-voca-tangerine text-voca-surface flex items-center justify-center shadow-lg">
@@ -205,7 +205,7 @@ export default function AnalysisResultsView() {
   // Handle case where silent audio or non-vocal noise was submitted
   if (signalMetrics && !signalMetrics.hasDetectedVoice) {
     return (
-      <div className="bg-voca-canvas text-voca-ink min-h-screen min-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 py-6 max-w-lg mx-auto">
+      <div className="bg-voca-canvas text-voca-ink h-[100dvh] max-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 py-6 max-w-lg mx-auto overflow-hidden select-none">
         <header className="flex items-center justify-between w-full mb-4">
           <button
             onClick={() => navigate('/studio')}

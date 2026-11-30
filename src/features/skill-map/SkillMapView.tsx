@@ -181,7 +181,7 @@ export default function SkillMapView() {
   ]
 
   return (
-    <div className="px-4 sm:px-6 py-8 max-w-4xl mx-auto space-y-6 pb-28 md:pb-12">
+    <div className="px-4 sm:px-6 py-6 max-w-4xl mx-auto space-y-6 flex-1 flex flex-col w-full pb-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
