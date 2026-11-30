@@ -130,7 +130,10 @@ describe('generateCoachingFeedback fallback', () => {
     expect(feedback.diagnosticDiagnosis).toContain('Situation B: Verbal Expression Hurdle')
     expect(feedback.verbalExpression.crutchesIdentified).toContain('the thing is')
     expect(feedback.verbalExpression.crutchesIdentified).toContain('basically')
+    expect(feedback.verbalExpression.crutchMoments.length).toBeGreaterThanOrEqual(2)
+    expect(feedback.verbalExpression.crutchMoments[0]?.timestampSeconds).toBeGreaterThanOrEqual(0)
     expect(feedback.coachingRewrite).toBeDefined()
+    expect(feedback.coachingRewrite?.asSpoken).toContain('The thing is')
     expect(feedback.coachingRewrite?.elevatedVersion).toBeTruthy()
   })
 

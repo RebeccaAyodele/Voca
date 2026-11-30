@@ -144,8 +144,8 @@ Classify their primary hurdle into one of three pillars:
 - "delivery" (pacing too rushed/slow, monotone, low vocal projection, or nervous tremor)
 
 EXECUTIVE "BEFORE & AFTER" PHRASING REWRITE:
-Select one sentence or thought the speaker struggled to express or phrased with crutches/wordiness.
-- asSpoken: Quote the rough or wordy phrasing they used.
+Extract one exact sentence from the speaker's take that contained verbal crutches, hesitations, or circular wordiness.
+- asSpoken: Quote the exact verbatim sentence from the speaker's take (use their actual spoken words, not a generic template).
 - elevatedVersion: Provide a concise, high-impact executive rephrase of that exact thought.
 - reasoning: Explain why this revised version lands with much greater clarity and authority.
 
@@ -163,6 +163,12 @@ Return a valid JSON object matching this schema:
   "verbalExpression": {
     "vocabularyPrecision": "e.g. Crisp & Specific, Vague / Circular, or Wordy",
     "crutchesIdentified": ["the thing is", "basically"],
+    "crutchMoments": [
+      {
+        "phrase": "basically",
+        "timestampSeconds": 4
+      }
+    ],
     "incompleteSentencesCount": 0,
     "concisenessRating": "Direct & Punchy | Wordy | Tangled"
   },

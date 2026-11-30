@@ -71,13 +71,13 @@ export default function AuthView() {
   }
 
   return (
-    <div className="bg-voca-canvas text-voca-ink h-screen h-[100dvh] max-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 py-5 sm:py-7 max-w-md mx-auto select-none overflow-y-auto sm:overflow-hidden">
+    <div className="bg-voca-canvas text-voca-ink flex-1 min-h-[100dvh] h-[100dvh] flex flex-col justify-between px-5 sm:px-8 py-6 sm:py-8 max-w-md w-full mx-auto select-none overflow-y-auto">
       {/* ========================================================= */}
       {/* TOP SECTION: Header & Inputs (Comfortable Breathing Room) */}
       {/* ========================================================= */}
-      <div className="flex flex-col flex-1 min-h-0">
+      <div className="flex flex-col flex-1 min-h-0 justify-start">
         {/* Top Navigation */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between shrink-0">
           <button
             onClick={() => navigate('/')}
             className="w-10 h-10 rounded-full flex items-center justify-center bg-voca-subtle hover:bg-voca-surface-high transition-colors active:scale-95 text-voca-ink cursor-pointer"
@@ -90,7 +90,7 @@ export default function AuthView() {
         </div>
 
         {/* Editorial Header */}
-        <div className="mt-4 sm:mt-6 mb-4 sm:mb-6 flex flex-col gap-1.5">
+        <div className="mt-5 sm:mt-7 mb-6 sm:mb-8 flex flex-col gap-1.5 shrink-0">
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-voca-ink tracking-tight leading-tight">
             {isSignIn ? 'Welcome back' : 'Create your account'}
           </h1>
@@ -101,16 +101,16 @@ export default function AuthView() {
 
         {/* Error Notification */}
         {(localError || error) && (
-          <div className="mb-5 p-3.5 rounded-2xl bg-red-50 border border-voca-danger/20 text-voca-danger text-xs leading-relaxed flex items-start gap-2.5">
+          <div className="mb-5 p-3.5 rounded-2xl bg-red-50 border border-voca-danger/20 text-voca-danger text-xs leading-relaxed flex items-start gap-2.5 shrink-0">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{localError || error}</span>
           </div>
         )}
 
         {/* Form Inputs (Spaced out with comfortable touch targets) */}
-        <form id="auth-form" onSubmit={handleSubmit} className="space-y-5">
+        <form id="auth-form" onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
           {/* Email Input */}
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-bold text-voca-ink font-display" htmlFor="email-field">
               Email address
             </label>
@@ -131,7 +131,7 @@ export default function AuthView() {
           </div>
 
           {/* Password Input */}
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-voca-ink font-display" htmlFor="password-field">
                 Password
@@ -167,11 +167,11 @@ export default function AuthView() {
 
             {/* Password Strength Meter (Sign-up only) */}
             {!isSignIn && (
-              <div className="flex items-center gap-1.5 pt-1 px-1">
+              <div className="flex items-center gap-1.5 pt-1.5 px-1">
                 {[1, 2, 3, 4].map((step) => (
                   <div
                     key={step}
-                    className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
+                    className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
                       strength.level >= step ? 'bg-voca-tangerine' : 'bg-voca-surface-high'
                     }`}
                   />
@@ -185,7 +185,7 @@ export default function AuthView() {
       {/* ========================================================= */}
       {/* BOTTOM SECTION: Actions Pushed Cleanly to the Lower View  */}
       {/* ========================================================= */}
-      <div className="mt-auto space-y-3 pt-3 shrink-0">
+      <div className="mt-auto space-y-3.5 pt-6 shrink-0">
         {/* Submit Action */}
         <button
           form="auth-form"
@@ -198,7 +198,7 @@ export default function AuthView() {
         </button>
 
         {/* Divider */}
-        <div className="relative flex items-center justify-center py-0.5">
+        <div className="relative flex items-center justify-center py-1">
           <div className="w-full h-[1px] bg-voca-border" />
           <span className="absolute px-3 bg-voca-canvas text-[10px] font-bold text-voca-muted uppercase tracking-widest font-display">
             or try instantly
@@ -217,7 +217,7 @@ export default function AuthView() {
         </button>
 
         {/* Switch Sign-in / Sign-up Mode */}
-        <div className="flex items-center justify-center gap-1.5 text-center text-xs sm:text-sm pt-0.5">
+        <div className="flex items-center justify-center gap-1.5 text-center text-xs sm:text-sm pt-1">
           <span className="text-voca-muted">
             {isSignIn ? "Don't have an account?" : 'Already have an account?'}
           </span>

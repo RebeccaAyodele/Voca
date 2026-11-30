@@ -14,9 +14,7 @@ import {
   MicOff,
   Brain,
   MessageSquareText,
-  Quote,
-  ChevronDown,
-  ChevronUp
+  Quote
 } from 'lucide-react'
 import HybridDiagnosticsDrawer from '@/components/diagnostics/HybridDiagnosticsDrawer'
 import { getAudioRecording, saveSessionResult } from '@/services/persistence/indexed-db'
@@ -45,7 +43,6 @@ export default function AnalysisResultsView() {
 
   const [signalMetrics, setSignalMetrics] = useState<AudioSignalMetrics | null>(null)
   const [feedback, setFeedback] = useState<CoachingFeedback | null>(null)
-  const [isTranscriptVisible, setIsTranscriptVisible] = useState(false)
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
@@ -395,6 +392,23 @@ export default function AnalysisResultsView() {
                 />
               </svg>
 
+              {/* Detected Verbal Crutch Timeline Markers */}
+              {feedback?.verbalExpression?.crutchMoments?.map((m, idx) => {
+                const markerPercent = totalDuration > 0 ? Math.min(98, Math.max(2, (m.timestampSeconds / totalDuration) * 100)) : 0
+                return (
+                  <div
+                    key={idx}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      seekAndPlay(m.timestampSeconds)
+                    }}
+                    className="absolute top-1 bottom-1 w-1.5 bg-amber-400 hover:bg-amber-500 rounded-full cursor-pointer z-10 transition-transform hover:scale-125 shadow-xs"
+                    style={{ left: `${markerPercent}%` }}
+                    title={`Crutch detected: "${m.phrase}" (${formatMinSec(m.timestampSeconds)}) - Click to jump & listen`}
+                  />
+                )
+              })}
+
               {/* Scrubbing Playhead */}
               <div
                 className="absolute top-0 bottom-0 w-0.5 bg-voca-ink shadow-sm pointer-events-none transition-all duration-75"
@@ -683,7 +697,30 @@ export default function AnalysisResultsView() {
                   <span className="text-xs font-bold text-voca-ink block">
                     Vocabulary: {feedback.verbalExpression?.vocabularyPrecision || 'Conversational'}
                   </span>
-                  {feedback.verbalExpression?.crutchesIdentified && feedback.verbalExpression.crutchesIdentified.length > 0 ? (
+                  {feedback.verbalExpression?.crutchMoments && feedback.verbalExpression.crutchMoments.length > 0 ? (
+                    <div className="space-y-1.5 mt-2">
+                      <span className="text-[10px] text-voca-muted font-semibold block">
+                        Tap detected crutch to listen in audio:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {feedback.verbalExpression.crutchMoments.map((moment, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => seekAndPlay(moment.timestampSeconds)}
+                            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 transition-all active:scale-95 cursor-pointer shadow-2xs group"
+                            title={`Jump to ${formatMinSec(moment.timestampSeconds)} in recording`}
+                          >
+                            <Play className="w-2.5 h-2.5 text-voca-primary fill-current transition-transform group-hover:scale-110" />
+                            <span>"{moment.phrase}"</span>
+                            <span className="text-[9px] font-mono opacity-75">
+                              ({formatMinSec(moment.timestampSeconds)})
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : feedback.verbalExpression?.crutchesIdentified && feedback.verbalExpression.crutchesIdentified.length > 0 ? (
                     <div className="flex flex-wrap gap-1 mt-1.5">
                       {feedback.verbalExpression.crutchesIdentified.map((c, i) => (
                         <span
@@ -738,7 +775,7 @@ export default function AnalysisResultsView() {
                 <div className="space-y-2.5">
                   <div className="p-3 rounded-xl bg-voca-surface-low border border-voca-border text-xs">
                     <span className="text-[10px] uppercase font-bold text-voca-muted font-display block mb-0.5">
-                      How You Phrased It:
+                      How You Phrased It (Verbatim):
                     </span>
                     <p className="font-body text-voca-muted italic">
                       {feedback.coachingRewrite.asSpoken}
@@ -758,38 +795,6 @@ export default function AnalysisResultsView() {
                     <strong className="text-voca-ink font-semibold">Why this works:</strong> {feedback.coachingRewrite.reasoning}
                   </p>
                 </div>
-              </div>
-            )}
-
-            {/* Expandable Transcript Review */}
-            {recording?.liveTranscript && (
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={() => setIsTranscriptVisible(!isTranscriptVisible)}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-voca-surface-low hover:bg-voca-surface-high border border-voca-border text-xs font-display font-semibold text-voca-ink transition-colors cursor-pointer"
-                >
-                  <span className="flex items-center gap-2">
-                    <MessageSquareText className="w-4 h-4 text-voca-primary" />
-                    <span>View Transcript of What You Said</span>
-                  </span>
-                  {isTranscriptVisible ? (
-                    <ChevronUp className="w-4 h-4 text-voca-muted" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-voca-muted" />
-                  )}
-                </button>
-
-                {isTranscriptVisible && (
-                  <div className="mt-2 p-4 rounded-xl bg-voca-surface-low border border-voca-border text-xs leading-relaxed font-body text-voca-ink space-y-2 animate-in fade-in">
-                    <p className="italic text-voca-ink">
-                      "{recording.liveTranscript}"
-                    </p>
-                    <span className="text-[10px] text-voca-muted block">
-                      Transcribed in real time using Chrome Speech Recognition
-                    </span>
-                  </div>
-                )}
               </div>
             )}
           </div>

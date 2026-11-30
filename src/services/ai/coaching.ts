@@ -40,12 +40,21 @@ export const CoachingFeedbackSchema = z.object({
     .object({
       vocabularyPrecision: z.string().default('Conversational'),
       crutchesIdentified: z.array(z.string()).default([]),
+      crutchMoments: z
+        .array(
+          z.object({
+            phrase: z.string(),
+            timestampSeconds: z.number()
+          })
+        )
+        .default([]),
       incompleteSentencesCount: z.number().default(0),
       concisenessRating: z.string().default('Direct & Clear')
     })
     .default({
       vocabularyPrecision: 'Conversational',
       crutchesIdentified: [],
+      crutchMoments: [],
       incompleteSentencesCount: 0,
       concisenessRating: 'Direct & Clear'
     }),
@@ -196,6 +205,30 @@ export async function generateCoachingFeedback(
     try {
       const cleanJson = rawResponseText.replace(/```json/g, '').replace(/```/g, '').trim()
       const parsed = JSON.parse(cleanJson)
+
+      // Ensure crutchMoments are populated from transcript if model omitted them
+      if (parsed.verbalExpression) {
+        if (!parsed.verbalExpression.crutchMoments || parsed.verbalExpression.crutchMoments.length === 0) {
+          const moments: { phrase: string; timestampSeconds: number }[] = []
+          const totalDur = Math.max(1, signalMetrics.durationSeconds || signalMetrics.speakingDurationSeconds || 10)
+          const text = transcript || ''
+          const textLen = Math.max(1, text.length)
+          const crutches: string[] = parsed.verbalExpression.crutchesIdentified || ['basically', 'like', 'you know', 'actually', 'the thing is']
+          for (const c of crutches) {
+            const rx = new RegExp(`\\b${c}\\b`, 'gi')
+            let m: RegExpExecArray | null
+            while ((m = rx.exec(text)) !== null) {
+              moments.push({
+                phrase: c,
+                timestampSeconds: Math.max(0, Math.min(Math.round((m.index / textLen) * totalDur), Math.round(totalDur)))
+              })
+            }
+          }
+          moments.sort((a, b) => a.timestampSeconds - b.timestampSeconds)
+          parsed.verbalExpression.crutchMoments = moments
+        }
+      }
+
       return CoachingFeedbackSchema.parse({
         ...parsed,
         inferenceMetadata: {
@@ -232,16 +265,36 @@ export async function generateCoachingFeedback(
 
   const textLower = (transcript || '').toLowerCase()
   const detectedCrutches: string[] = []
+  const crutchMoments: { phrase: string; timestampSeconds: number }[] = []
   let totalCrutchesCount = 0
+  const audioDuration = Math.max(1, signalMetrics.durationSeconds || signalMetrics.speakingDurationSeconds || 10)
+  const transcriptLen = Math.max(1, (transcript || '').length)
 
   for (const crutch of crutchPatterns) {
     const regex = new RegExp(`\\b${crutch}\\b`, 'gi')
-    const matches = textLower.match(regex)
-    if (matches && matches.length > 0) {
+    let match: RegExpExecArray | null
+    let countForThis = 0
+    while ((match = regex.exec(transcript || '')) !== null) {
+      countForThis++
+      totalCrutchesCount++
+      const timestampSeconds = Math.max(
+        0,
+        Math.min(
+          Math.round((match.index / transcriptLen) * audioDuration),
+          Math.round(audioDuration)
+        )
+      )
+      crutchMoments.push({
+        phrase: crutch,
+        timestampSeconds
+      })
+    }
+    if (countForThis > 0) {
       detectedCrutches.push(crutch)
-      totalCrutchesCount += matches.length
     }
   }
+
+  crutchMoments.sort((a, b) => a.timestampSeconds - b.timestampSeconds)
 
   // False starts / abandoned sentences detection
   const falseStartMatches = (transcript || '').match(/(\.\.\.|—|-{2,})/g) || []
@@ -291,29 +344,78 @@ export async function generateCoachingFeedback(
       'Grounded Communication Foundation — Solid conceptual grasp with opportunities to sharpen vocabulary precision.'
   }
 
-  // Executive Before & After Phrasing Rewrite
+  // Executive Before & After Phrasing Rewrite (Pulling exact verbatim sentence from speaker)
   let coachingRewrite: { asSpoken: string; elevatedVersion: string; reasoning: string } | undefined
 
-  if (transcript && transcript.trim().length > 15) {
-    if (primaryDiagnosticPillar === 'verbal-expression' && detectedCrutches.length > 0) {
+  if (transcript && transcript.trim().length > 10) {
+    // Split transcript into sentences by terminal punctuation or line breaks
+    const rawSentences = transcript
+      .split(/(?<=[.?!])\s+|\n+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 5)
+
+    // Find the sentence containing detected crutches, or select the longest sentence
+    let verbatimSentence = ''
+    let matchedCrutchInSentence = ''
+
+    if (rawSentences.length > 0) {
+      for (const sent of rawSentences) {
+        const found = detectedCrutches.find((c) => new RegExp(`\\b${c}\\b`, 'i').test(sent))
+        if (found) {
+          verbatimSentence = sent
+          matchedCrutchInSentence = found
+          break
+        }
+      }
+      if (!verbatimSentence && rawSentences[0]) {
+        const firstSentence = rawSentences[0]
+        verbatimSentence = rawSentences.reduce(
+          (prev, curr) => (curr.length > prev.length ? curr : prev),
+          firstSentence
+        )
+      }
+    } else {
+      verbatimSentence = transcript.trim()
+      matchedCrutchInSentence = detectedCrutches[0] || ''
+    }
+
+    const cleanedAsSpoken = `"${verbatimSentence.replace(/^["']|["']$/g, '').trim()}"`
+
+    // Generate elevated version from that exact sentence by stripping crutches and wordiness
+    let elevated = verbatimSentence
+      .replace(/^["']|["']$/g, '')
+      .replace(new RegExp(`\\b(${crutchPatterns.join('|')})\\b`, 'gi'), '')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/^[,\s-]+|[,\s-]+$/g, '')
+      .trim()
+
+    if (elevated.length > 0) {
+      elevated = elevated.charAt(0).toUpperCase() + elevated.slice(1)
+    }
+
+    if (!elevated || elevated.length < 5) {
+      elevated = 'Our primary focus must be executing this initiative directly.'
+    }
+
+    const cleanedElevated = `"${elevated}"`
+
+    if (matchedCrutchInSentence) {
       coachingRewrite = {
-        asSpoken: `"${detectedCrutches[0]}, we really need to focus on this idea..."`,
-        elevatedVersion: '"Our primary focus must be executing this initiative directly."',
-        reasoning: `Eliminates the conversational crutch '${detectedCrutches[0]}' and replaces vague filler with decisive, active verbs.`
+        asSpoken: cleanedAsSpoken,
+        elevatedVersion: cleanedElevated,
+        reasoning: `Extracted directly from your take. Eliminates the crutch '${matchedCrutchInSentence}' and removes conversational filler so your core message lands with immediate authority.`
       }
     } else if (primaryDiagnosticPillar === 'thought-organisation') {
       coachingRewrite = {
-        asSpoken: '"I think that... well, the first point is good, but also another thing is..."',
-        elevatedVersion: '"There are two decisive factors here: first, the immediate cause, and second, our long-term solution."',
-        reasoning:
-          "Frames your explanation with an upfront structural signpost ('There are two decisive factors') so listeners instantly follow your progression."
+        asSpoken: cleanedAsSpoken,
+        elevatedVersion: cleanedElevated,
+        reasoning: `Extracted directly from your take. Structures your statement with direct phrasing, removing hesitation pauses to keep the listener anchored to your thesis.`
       }
     } else {
       coachingRewrite = {
-        asSpoken: '"I believe this approach will probably work out well for everyone?"',
-        elevatedVersion: '"This approach delivers concrete advantages across three specific dimensions."',
-        reasoning:
-          'Replaces tentative hedging with a downward declarative cadence that projects poise and executive conviction.'
+        asSpoken: cleanedAsSpoken,
+        elevatedVersion: cleanedElevated,
+        reasoning: `Extracted directly from your take. Replaces tentative syntax with declarative phrasing that commands executive presence.`
       }
     }
   } else {
@@ -420,6 +522,7 @@ export async function generateCoachingFeedback(
       vocabularyPrecision:
         primaryDiagnosticPillar === 'verbal-expression' ? 'Developing / Wordy' : 'Crisp & Specific',
       crutchesIdentified: detectedCrutches,
+      crutchMoments,
       incompleteSentencesCount,
       concisenessRating:
         primaryDiagnosticPillar === 'verbal-expression' ? 'Room for Conciseness' : 'Direct & Impactful'
