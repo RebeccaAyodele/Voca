@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft,
   ArrowRight,
   Mic,
   Play,
@@ -22,7 +21,6 @@ export default function ProgressView() {
 
   const [recordings, setRecordings] = useState<AudioRecording[]>([])
   const [sessions, setSessions] = useState<SessionResult[]>([])
-  const [streakDays, setStreakDays] = useState(0)
   const [activePlayingId, setActivePlayingId] = useState<string | null>(null)
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null)
   const [activeAudioSrc, setActiveAudioSrc] = useState<string | null>(null)
@@ -35,13 +33,6 @@ export default function ProgressView() {
       ])
       setRecordings(allRecs)
       setSessions(allSessions)
-
-      if (allSessions.length > 0) {
-        const days = new Set(allSessions.map((s) => new Date(s.createdAt).toISOString().split('T')[0]))
-        setStreakDays(days.size)
-      } else {
-        setStreakDays(0)
-      }
     }
     loadData()
   }, [])
@@ -122,29 +113,7 @@ export default function ProgressView() {
   const progressPercent = Math.min(100, Math.round((milestonesEarnedCount / totalCoreMilestones) * 100))
 
   return (
-    <div className="px-4 sm:px-6 py-6 max-w-xl mx-auto space-y-6 flex-1 flex flex-col w-full pb-8">
-      {/* Top Header */}
-      <div>
-        <button
-          onClick={() => navigate('/dashboard')}
-          className="flex items-center gap-1.5 text-xs font-bold text-voca-muted hover:text-voca-ink font-display mb-3 cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Home</span>
-        </button>
-
-        <span className="text-xs font-bold uppercase tracking-wider text-voca-muted font-display block mb-1">
-          Acoustic Progress • {streakDays} {streakDays === 1 ? 'Day' : 'Days'} Streak
-        </span>
-
-        <h1 className="font-display text-3xl font-extrabold text-voca-ink tracking-tight">
-          Your Voice in Motion
-        </h1>
-        <p className="text-xs sm:text-sm text-voca-muted font-body mt-1 leading-relaxed">
-          Tangible, evidence-backed proof of how your speaking is evolving over time.
-        </p>
-      </div>
-
+    <div className="px-4 sm:px-6 py-4 max-w-xl mx-auto space-y-6 flex-1 flex flex-col w-full pb-8">
       {/* Hidden Global Audio Element */}
       <audio
         ref={audioPlayerRef}
@@ -152,38 +121,28 @@ export default function ProgressView() {
         className="hidden"
       />
 
-      {/* ========================================================= */}
-      {/* ANCHOR A: HEAR YOURSELF TRANSFORM (BEFORE & AFTER AUDIO) */}
-      {/* ========================================================= */}
+      {/* Hear Yourself Transform (Before & After Audio) */}
       <section className="bg-voca-surface rounded-2xl p-5 border border-voca-border shadow-xs space-y-4">
         <div className="flex items-center justify-between">
-          <div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-voca-primary font-display block">
-              Anchor A • Auditory Evidence
-            </span>
-            <h2 className="font-display text-lg font-bold text-voca-ink">
-              Hear the Difference
-            </h2>
-          </div>
+          <h2 className="font-display text-lg font-bold text-voca-ink">
+            Hear the Difference
+          </h2>
           <div className="w-9 h-9 rounded-lg bg-voca-subtle text-voca-ink flex items-center justify-center">
             <Volume2 className="w-4 h-4" />
           </div>
         </div>
         <p className="text-xs text-voca-muted font-body leading-relaxed">
-          Listen to your speech from when you started compared to your latest session. Notice the calmer breathing, fewer rushed sentences, and steady presence.
+          Listen to your speech from when you started compared to your latest session.
         </p>
 
         {/* Side-by-side Takes */}
         {recordings.length === 0 ? (
-          <div className="rounded-xl bg-voca-surface-low p-6 border border-dashed border-voca-border text-center space-y-2">
+          <div className="rounded-xl bg-voca-surface-low p-6 border border-dashed border-voca-border text-center space-y-3">
             <p className="text-xs font-semibold text-voca-ink font-display">No practice takes recorded yet</p>
-            <p className="text-xs text-voca-muted font-body">
-              Complete your first exercise in the Speaking Studio or Challenges to hear your baseline audio take here.
-            </p>
             <button
               onClick={() => navigate('/challenges')}
               type="button"
-              className="mt-2 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-voca-tangerine text-voca-surface text-xs font-bold font-display shadow-xs hover:bg-voca-tangerine-hover transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-voca-tangerine text-voca-surface text-xs font-bold font-display shadow-xs hover:bg-voca-tangerine-hover transition-all cursor-pointer"
             >
               <Mic className="w-3.5 h-3.5" />
               <span>Record your first take</span>
@@ -274,30 +233,20 @@ export default function ProgressView() {
         )}
       </section>
 
-      {/* ========================================================= */}
-      {/* ANCHOR B: RELATABLE METRIC SHIFTS (PLAIN EVERYDAY TERMS) */}
-      {/* ========================================================= */}
+      {/* Real Delivery Shifts */}
       <section className="bg-voca-surface rounded-2xl p-5 border border-voca-border shadow-xs space-y-4">
         <div className="flex items-center justify-between">
-          <div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-voca-primary font-display block">
-              Anchor B • Real Delivery Shifts
-            </span>
-            <h2 className="font-display text-lg font-bold text-voca-ink">
-              Progress You Can Measure
-            </h2>
-          </div>
+          <h2 className="font-display text-lg font-bold text-voca-ink">
+            Progress You Can Measure
+          </h2>
           <span className="text-xs font-semibold text-voca-muted font-body">
             Baseline vs. Today
           </span>
         </div>
 
         {sessions.length === 0 ? (
-          <div className="rounded-xl bg-voca-surface-low p-6 border border-dashed border-voca-border text-center space-y-2">
+          <div className="rounded-xl bg-voca-surface-low p-6 border border-dashed border-voca-border text-center">
             <p className="text-xs font-semibold text-voca-ink font-display">No session measurements yet</p>
-            <p className="text-xs text-voca-muted font-body">
-              As you practice, Voca computes deterministic metrics including talking speed, pauses, and filler frequency.
-            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -462,19 +411,12 @@ export default function ProgressView() {
         )}
       </section>
 
-      {/* ========================================================= */}
-      {/* ANCHOR C: GOAL COMPETENCIES & MILESTONES */}
-      {/* ========================================================= */}
+      {/* Goal Competency & Milestones */}
       <section className="bg-voca-surface rounded-2xl p-5 border border-voca-border shadow-xs space-y-4">
         <div className="flex items-center justify-between">
-          <div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-voca-primary font-display block">
-              Anchor C • Goal Competency
-            </span>
-            <h2 className="font-display text-lg font-bold text-voca-ink">
-              {primaryGoalLabel}
-            </h2>
-          </div>
+          <h2 className="font-display text-lg font-bold text-voca-ink">
+            {primaryGoalLabel}
+          </h2>
           <div className="w-9 h-9 rounded-full bg-voca-subtle text-voca-ink flex items-center justify-center">
             <Award className="w-4 h-4 text-voca-tangerine" />
           </div>

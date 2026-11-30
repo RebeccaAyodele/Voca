@@ -219,7 +219,7 @@ export default function AuthView() {
           className="w-full h-12 sm:h-13 px-6 rounded-xl bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-[0.99] cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-voca-tangerine" />
-          <span>Enter as Guest / Judge Demo</span>
+          <span>Enter as Guest</span>
         </button>
 
         {/* Switch Sign-in / Sign-up Mode */}

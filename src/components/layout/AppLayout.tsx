@@ -131,14 +131,9 @@ export default function AppLayout() {
               </div>
               <div className="overflow-hidden">
                 <p className="text-xs font-bold text-voca-ink font-display truncate">
-                  {displayName}
+                  {profile?.isAnonymous ? 'Guest' : displayName}
                 </p>
-                {profile?.isAnonymous ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md font-display mt-0.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                    Judge Demo
-                  </span>
-                ) : (
+                {!profile?.isAnonymous && (
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md font-display mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     Member
@@ -170,15 +165,6 @@ export default function AppLayout() {
               <span className="font-display font-extrabold text-2xl tracking-tight text-voca-ink">
                 Voca
               </span>
-              {profile?.isAnonymous ? (
-                <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md font-display ml-1">
-                  Demo
-                </span>
-              ) : (
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md font-display ml-1">
-                  Member
-                </span>
-              )}
             </div>
 
             <button

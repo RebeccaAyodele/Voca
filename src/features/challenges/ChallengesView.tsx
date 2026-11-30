@@ -1,10 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
   Clock,
-  Flame,
-  Award,
   ChevronRight,
   ArrowLeft
 } from 'lucide-react'
@@ -14,32 +12,12 @@ import {
   type Challenge,
   type ChallengeCategoryId
 } from '@/domain/challenges'
-import { getAllSessionResults } from '@/services/persistence/indexed-db'
 import ChallengePreviewModal from './ChallengePreviewModal'
 
 export default function ChallengesView() {
   const navigate = useNavigate()
   const [selectedCategory, setSelectedCategory] = useState<ChallengeCategoryId | null>(null)
   const [previewChallenge, setPreviewChallenge] = useState<Challenge | null>(null)
-  const [totalSessions, setTotalSessions] = useState(0)
-  const [streakDays, setStreakDays] = useState(0)
-
-  useEffect(() => {
-    async function loadStats() {
-      const sessions = await getAllSessionResults()
-      setTotalSessions(sessions.length)
-
-      if (sessions.length > 0) {
-        const days = new Set(
-          sessions.map((s) => new Date(s.createdAt).toISOString().split('T')[0])
-        )
-        setStreakDays(days.size)
-      } else {
-        setStreakDays(0)
-      }
-    }
-    loadStats()
-  }, [])
 
   const activeCategory = CHALLENGE_CATEGORIES.find((c) => c.id === selectedCategory)
   const categoryExercises = selectedCategory
@@ -52,45 +30,9 @@ export default function ChallengesView() {
   }
 
   return (
-    <div className="px-4 sm:px-6 py-6 max-w-xl sm:max-w-4xl mx-auto space-y-6 flex-1 flex flex-col w-full pb-8">
-      {/* View Header */}
-      <div>
-        <span className="text-xs font-bold uppercase tracking-wider text-voca-muted font-display block mb-1">
-          Targeted Practice
-        </span>
-        <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-voca-ink tracking-tight">
-          Challenges Library
-        </h1>
-        <p className="text-sm sm:text-base text-voca-muted font-body mt-1">
-          Focused speaking exercises designed to build specific communication skills.
-        </p>
-      </div>
-
-      {/* Progress & Streak Stats Row */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <div className="p-4 rounded-xl bg-voca-surface border border-voca-border shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-voca-subtle text-voca-primary flex items-center justify-center shrink-0">
-            <Award className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="font-display text-xl font-extrabold text-voca-ink tabular-nums">{totalSessions}</p>
-            <p className="text-[11px] text-voca-muted font-body">Takes recorded</p>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-voca-surface border border-voca-border shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-voca-subtle text-voca-tangerine flex items-center justify-center shrink-0">
-            <Flame className="w-5 h-5 text-voca-tangerine" />
-          </div>
-          <div>
-            <p className="font-display text-xl font-extrabold text-voca-ink tabular-nums">{streakDays} {streakDays === 1 ? 'day' : 'days'}</p>
-            <p className="text-[11px] text-voca-muted font-body">Practice streak</p>
-          </div>
-        </div>
-      </div>
-
+    <div className="px-4 sm:px-6 py-4 max-w-xl sm:max-w-4xl mx-auto space-y-4 flex-1 flex flex-col w-full pb-8">
       {/* 2-Tier Exploration: Categories vs Exercises */}
-      <div className="space-y-4 pt-2">
+      <div className="space-y-4">
         {!selectedCategory ? (
           /* Tier 1: 8 Clean Category Cards */
           <div>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { User, LogOut, Trash2, Cpu, Check, Shield } from 'lucide-react'
+import { User, LogOut, Trash2, Cpu, Check } from 'lucide-react'
 import { useAuthStore } from '@/features/auth/authStore'
 import type { SpeakingGoal } from '@/domain/user/types'
 
@@ -81,17 +81,7 @@ export default function ProfileView() {
   }
 
   return (
-    <div className="px-4 sm:px-6 py-6 max-w-xl mx-auto space-y-6 flex-1 flex flex-col w-full pb-8">
-      {/* Header */}
-      <div>
-        <h1 className="font-display text-3xl font-extrabold text-voca-ink tracking-tight">
-          Profile &amp; Settings
-        </h1>
-        <p className="text-sm text-voca-muted font-body mt-1">
-          Manage your speaking focus, privacy, and account preferences.
-        </p>
-      </div>
-
+    <div className="px-4 sm:px-6 py-4 max-w-xl mx-auto space-y-5 flex-1 flex flex-col w-full pb-8">
       {/* Account Info Card */}
       <div className="rounded-2xl bg-voca-surface border border-voca-border p-5 shadow-xs flex items-center justify-between">
         <div className="flex items-center gap-3.5">
@@ -100,22 +90,13 @@ export default function ProfileView() {
           </div>
           <div>
             <p className="font-display font-bold text-base text-voca-ink">
-              {profile?.displayName || (profile?.isAnonymous ? 'Guest Speaker' : 'Voca Member')}
+              {profile?.displayName || (profile?.isAnonymous ? 'Guest' : 'Voca Member')}
             </p>
-            <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-xs text-voca-muted font-body">
-                {profile?.email || (profile?.isAnonymous ? 'Demo session (Judges)' : 'Personal account')}
+            {!profile?.isAnonymous && profile?.email && (
+              <span className="text-xs text-voca-muted font-body block mt-0.5">
+                {profile.email}
               </span>
-              {profile?.isAnonymous ? (
-                <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md font-display">
-                  Judge Demo
-                </span>
-              ) : (
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md font-display">
-                  Member
-                </span>
-              )}
-            </div>
+            )}
           </div>
         </div>
 
@@ -131,13 +112,9 @@ export default function ProfileView() {
 
       {/* Guest Mode Callout */}
       {profile?.isAnonymous && (
-        <div className="rounded-2xl bg-amber-50 border border-amber-200/80 p-4 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold font-display text-amber-900">
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            <span>Judge / Guest Demo Session Active</span>
-          </div>
-          <p className="text-xs text-amber-800 leading-relaxed font-body">
-            You are currently in guest mode. Your voice recordings, acoustic measurements, and streak progress are saved privately in this browser's local IndexedDB. Create an account to sync your voice progress.
+        <div className="rounded-xl bg-amber-50 border border-amber-200/80 p-3.5 flex items-center justify-between gap-3">
+          <p className="text-xs text-amber-900 font-body">
+            Create your account to sync your voice progress.
           </p>
           <button
             onClick={() => {
@@ -145,9 +122,9 @@ export default function ProfileView() {
               navigate('/auth')
             }}
             type="button"
-            className="text-xs font-bold text-voca-primary hover:underline font-display pt-1 block cursor-pointer"
+            className="text-xs font-bold text-voca-primary hover:underline font-display shrink-0 cursor-pointer"
           >
-            Create Permanent Account
+            Create account
           </button>
         </div>
       )}
@@ -195,30 +172,20 @@ export default function ProfileView() {
       </div>
 
       {/* Privacy & Storage Section */}
-      <div className="rounded-2xl bg-voca-surface border border-voca-border p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-voca-ink font-display">
-          <Shield className="w-4 h-4 text-voca-primary" />
-          <span>Privacy &amp; Local Storage</span>
+      <div className="rounded-2xl bg-voca-surface border border-voca-border p-5 shadow-xs flex items-center justify-between">
+        <div>
+          <p className="text-xs font-bold text-voca-ink">Clear Cached Audio</p>
+          <p className="text-[11px] text-voca-muted">Remove local recordings from this device.</p>
         </div>
-        <p className="text-xs text-voca-muted font-body leading-relaxed">
-          Your audio recordings are stored locally in your browser’s IndexedDB. Recordings are only transmitted to Firebase AI Logic when you explicitly request transcription and coaching feedback.
-        </p>
-
-        <div className="pt-2 border-t border-voca-surface-low flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold text-voca-ink">Clear Cached Audio</p>
-            <p className="text-[11px] text-voca-muted">Remove local recordings from this device.</p>
-          </div>
-          <button
-            onClick={handleClearLocalData}
-            disabled={isClearing}
-            type="button"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>{isClearing ? 'Clearing...' : 'Clear cache'}</span>
-          </button>
-        </div>
+        <button
+          onClick={handleClearLocalData}
+          disabled={isClearing}
+          type="button"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          <span>{isClearing ? 'Clearing...' : 'Clear cache'}</span>
+        </button>
       </div>
 
       {/* Developer / Hackathon Diagnostics Entry */}
