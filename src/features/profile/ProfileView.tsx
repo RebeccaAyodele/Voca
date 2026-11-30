@@ -102,9 +102,20 @@ export default function ProfileView() {
             <p className="font-display font-bold text-base text-voca-ink">
               {profile?.displayName || (profile?.isAnonymous ? 'Guest Speaker' : 'Voca Member')}
             </p>
-            <p className="text-xs text-voca-muted font-body">
-              {profile?.email || (profile?.isAnonymous ? 'Demo session (Judges)' : 'Personal account')}
-            </p>
+            <div className="flex items-center gap-2 mt-0.5">
+              <span className="text-xs text-voca-muted font-body">
+                {profile?.email || (profile?.isAnonymous ? 'Demo session (Judges)' : 'Personal account')}
+              </span>
+              {profile?.isAnonymous ? (
+                <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full font-display">
+                  Judge Demo
+                </span>
+              ) : (
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-display">
+                  Member
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -117,6 +128,29 @@ export default function ProfileView() {
           <span>Sign out</span>
         </button>
       </div>
+
+      {/* Guest Mode Callout */}
+      {profile?.isAnonymous && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200/80 p-4 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold font-display text-amber-900">
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            <span>Judge / Guest Demo Session Active</span>
+          </div>
+          <p className="text-xs text-amber-800 leading-relaxed font-body">
+            You are currently in guest mode. Your voice recordings, acoustic measurements, and streak progress are saved privately in this browser's local IndexedDB. Create an account to sync your voice progress.
+          </p>
+          <button
+            onClick={() => {
+              signOut()
+              navigate('/auth')
+            }}
+            type="button"
+            className="text-xs font-bold text-voca-primary hover:underline font-display pt-1 block cursor-pointer"
+          >
+            Create Permanent Account
+          </button>
+        </div>
+      )}
 
       {/* Speaking Goals Selection */}
       <div className="space-y-3">

@@ -87,27 +87,7 @@ export async function signInWithEmail(email: string, password: string): Promise<
 }
 
 export async function signInAsGuest(): Promise<AuthUser> {
-  if (isFirebaseConfigured) {
-    try {
-      const auth = getAuth(firebaseApp)
-      // Guard against App Check API disablement or hanging network
-      const cred = await Promise.race([
-        fbSignInAnonymously(auth),
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error('Firebase anonymous auth timed out')), 2500)
-        )
-      ])
-      return {
-        uid: cred.user.uid,
-        email: null,
-        isAnonymous: true
-      }
-    } catch (fbErr) {
-      console.warn('Firebase Anonymous Auth or App Check not ready, using local demo session:', fbErr)
-    }
-  }
-
-  // Graceful local demo mode
+  // Instant demo user for judges & guest exploration with zero network blocking
   const user: AuthUser = {
     uid: 'guest-' + Math.random().toString(36).substring(2, 9),
     email: null,
@@ -115,6 +95,17 @@ export async function signInAsGuest(): Promise<AuthUser> {
   }
   setMockUser(user)
   notifyMockListeners(user)
+
+  // Asynchronously attempt Firebase anonymous auth in background if configured
+  if (isFirebaseConfigured) {
+    try {
+      const auth = getAuth(firebaseApp)
+      fbSignInAnonymously(auth).catch((err) => {
+        console.warn('Firebase Anonymous Auth background connection:', err)
+      })
+    } catch {}
+  }
+
   return user
 }
 

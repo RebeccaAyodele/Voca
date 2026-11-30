@@ -1,8 +1,17 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, ChevronRight, Mic, Lock, Activity } from 'lucide-react'
+import { useAuthStore } from './authStore'
 
 export default function WelcomeView() {
   const navigate = useNavigate()
+  const { user, initialized } = useAuthStore()
+
+  useEffect(() => {
+    if (initialized && user) {
+      navigate('/dashboard', { replace: true })
+    }
+  }, [initialized, user, navigate])
 
   return (
     <div className="bg-voca-canvas text-voca-ink h-screen h-[100dvh] max-h-[100dvh] flex flex-col justify-between px-4 sm:px-6 py-4 sm:py-6 max-w-lg mx-auto overflow-hidden select-none">

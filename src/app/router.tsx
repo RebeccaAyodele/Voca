@@ -10,6 +10,7 @@ import SkillMapView from '@/features/skill-map/SkillMapView'
 import ProgressView from '@/features/progress/ProgressView'
 import ProfileView from '@/features/profile/ProfileView'
 import AppLayout from '@/components/layout/AppLayout'
+import ProtectedRoute from '@/components/auth/ProtectedRoute'
 
 export const router = createBrowserRouter([
   {
@@ -21,39 +22,44 @@ export const router = createBrowserRouter([
     element: <AuthView />
   },
   {
-    path: '/onboarding/goals',
-    element: <GoalAssessmentView />
-  },
-  {
-    element: <AppLayout />,
+    element: <ProtectedRoute />,
     children: [
       {
-        path: '/dashboard',
-        element: <DashboardView />
+        path: '/onboarding/goals',
+        element: <GoalAssessmentView />
       },
       {
-        path: '/challenges',
-        element: <ChallengesView />
-      },
-      {
-        path: '/studio',
-        element: <SpeakingStudioView />
-      },
-      {
-        path: '/analysis',
-        element: <AnalysisResultsView />
-      },
-      {
-        path: '/skills',
-        element: <SkillMapView />
-      },
-      {
-        path: '/progress',
-        element: <ProgressView />
-      },
-      {
-        path: '/profile',
-        element: <ProfileView />
+        element: <AppLayout />,
+        children: [
+          {
+            path: '/dashboard',
+            element: <DashboardView />
+          },
+          {
+            path: '/challenges',
+            element: <ChallengesView />
+          },
+          {
+            path: '/studio',
+            element: <SpeakingStudioView />
+          },
+          {
+            path: '/analysis',
+            element: <AnalysisResultsView />
+          },
+          {
+            path: '/skills',
+            element: <SkillMapView />
+          },
+          {
+            path: '/progress',
+            element: <ProgressView />
+          },
+          {
+            path: '/profile',
+            element: <ProfileView />
+          }
+        ]
       }
     ]
   }
