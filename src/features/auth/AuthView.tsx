@@ -13,8 +13,9 @@ export default function AuthView() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { signUpWithEmail, signInWithEmail, signInAsGuest, loading, error, clearError } = useAuthStore()
+  const { signUpWithEmail, signInWithEmail, signInAsGuest, error, clearError } = useAuthStore()
 
   // Password strength calculation
   const strength = useMemo(() => {
@@ -42,6 +43,7 @@ export default function AuthView() {
     }
 
     try {
+      setIsSubmitting(true)
       if (isSignIn) {
         await signInWithEmail(email, password)
       } else {
@@ -55,6 +57,8 @@ export default function AuthView() {
       } else {
         setLocalError(msg)
       }
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -62,10 +66,12 @@ export default function AuthView() {
     setLocalError(null)
     clearError()
     try {
+      setIsSubmitting(true)
       await signInAsGuest()
     } catch {
       // Graceful local demo
     } finally {
+      setIsSubmitting(false)
       navigate('/dashboard')
     }
   }
@@ -190,10 +196,10 @@ export default function AuthView() {
         <button
           form="auth-form"
           type="submit"
-          disabled={loading}
+          disabled={isSubmitting}
           className="w-full h-13 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
         >
-          <span>{loading ? 'Please wait...' : isSignIn ? 'Sign in' : 'Continue'}</span>
+          <span>{isSubmitting ? 'Please wait...' : isSignIn ? 'Sign in' : 'Continue'}</span>
           <ArrowRight className="w-4 h-4" />
         </button>
 
@@ -208,7 +214,7 @@ export default function AuthView() {
         {/* Demo / Guest Access Button */}
         <button
           onClick={handleGuestDemo}
-          disabled={loading}
+          disabled={isSubmitting}
           type="button"
           className="w-full h-12 sm:h-13 px-6 rounded-xl bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-[0.99] cursor-pointer"
         >

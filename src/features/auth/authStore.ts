@@ -29,14 +29,13 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   profile: null,
-  loading: true,
+  loading: false,
   error: null,
   initialized: false,
 
   init: () => {
     return subscribeToAuthState(async (authUser) => {
       if (authUser) {
-        set({ user: authUser, loading: true })
         let profile = await getUserProfile(authUser.uid)
         if (!profile) {
           profile = {
