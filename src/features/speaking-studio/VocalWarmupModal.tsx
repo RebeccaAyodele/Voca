@@ -164,7 +164,7 @@ export default function VocalWarmupModal({
               handleReset()
               onClose()
             }}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-voca-muted hover:text-voca-ink hover:bg-voca-surface-high cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-voca-muted hover:text-voca-ink hover:bg-voca-surface-high cursor-pointer transition-colors"
             type="button"
             aria-label="Close warm-up"
           >
@@ -215,7 +215,7 @@ export default function VocalWarmupModal({
                 {currentStep.instruction}
               </p>
               {currentStep.phrase && (
-                <p className="font-display text-sm font-semibold text-voca-primary italic bg-voca-tangerine-subtle/50 p-2.5 rounded-xl border border-voca-tangerine/20">
+                <p className="font-display text-sm font-semibold text-voca-ink italic bg-voca-surface-low p-3 rounded-xl border border-voca-border">
                   {currentStep.phrase}
                 </p>
               )}
@@ -238,7 +238,7 @@ export default function VocalWarmupModal({
                 <button
                   type="button"
                   onClick={startWarmupStep}
-                  className="px-6 py-3 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm shadow-md flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+                  className="px-6 py-3 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm shadow-xs flex items-center gap-2 cursor-pointer transition-all active:scale-95"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>Start Step ({currentStep.durationSeconds}s)</span>
@@ -247,7 +247,7 @@ export default function VocalWarmupModal({
                 <button
                   type="button"
                   onClick={handleStepComplete}
-                  className="px-4 py-2 rounded-full bg-voca-surface border border-voca-border hover:bg-voca-surface-high text-xs font-bold font-display text-voca-ink cursor-pointer transition-colors"
+                  className="px-4 py-2 rounded-lg bg-voca-surface border border-voca-border hover:bg-voca-surface-high text-xs font-bold font-display text-voca-ink cursor-pointer transition-colors"
                 >
                   Next Step
                 </button>
@@ -257,8 +257,8 @@ export default function VocalWarmupModal({
         ) : (
           /* Completion State */
           <div className="flex flex-col items-center text-center my-6 space-y-4">
-            <div className="w-16 h-16 rounded-full bg-voca-tangerine-subtle text-voca-primary flex items-center justify-center shadow-sm">
-              <Sparkles className="w-8 h-8" />
+            <div className="w-14 h-14 rounded-xl bg-voca-subtle text-voca-primary flex items-center justify-center shadow-xs">
+              <Sparkles className="w-7 h-7 text-voca-tangerine" />
             </div>
 
             <div>
@@ -279,7 +279,7 @@ export default function VocalWarmupModal({
                     onClose()
                     onCompleteToPractice()
                   }}
-                  className="w-full h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-base shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.98]"
+                  className="w-full h-13 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99]"
                 >
                   <span>Begin Today's Practice</span>
                   <ArrowRight className="w-5 h-5" />

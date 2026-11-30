@@ -80,7 +80,7 @@ export default function AuthView() {
         <div className="flex items-center justify-between shrink-0">
           <button
             onClick={() => navigate('/')}
-            className="w-10 h-10 rounded-full flex items-center justify-center bg-voca-subtle hover:bg-voca-surface-high transition-colors active:scale-95 text-voca-ink cursor-pointer"
+            className="w-10 h-10 rounded-lg flex items-center justify-center bg-voca-subtle hover:bg-voca-surface-high transition-colors active:scale-95 text-voca-ink cursor-pointer"
             type="button"
             aria-label="Return to previous screen"
           >
@@ -191,7 +191,7 @@ export default function AuthView() {
           form="auth-form"
           type="submit"
           disabled={loading}
-          className="w-full h-13 sm:h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-voca-tangerine/25 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+          className="w-full h-13 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
         >
           <span>{loading ? 'Please wait...' : isSignIn ? 'Sign in' : 'Continue'}</span>
           <ArrowRight className="w-4 h-4" />
@@ -210,7 +210,7 @@ export default function AuthView() {
           onClick={handleGuestDemo}
           disabled={loading}
           type="button"
-          className="w-full h-12 sm:h-13 rounded-2xl bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all active:scale-[0.99] cursor-pointer"
+          className="w-full h-12 sm:h-13 px-6 rounded-xl bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-[0.99] cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-voca-tangerine" />
           <span>Enter as Guest / Judge Demo</span>

@@ -7,8 +7,6 @@ import {
   Play,
   Pause,
   AlertCircle,
-  Target,
-  CheckCircle2,
   X,
   Check,
   Volume2,
@@ -372,14 +370,14 @@ export default function SpeakingStudioView() {
                 if (recorderRef.current) recorderRef.current.dispose()
                 setStep('prompt')
               }}
-              className="min-w-[44px] min-h-[44px] -ml-2 rounded-full flex items-center justify-center text-voca-muted hover:text-voca-ink hover:bg-voca-surface-low transition-colors active:scale-95 cursor-pointer"
+              className="min-w-[44px] min-h-[44px] -ml-2 rounded-xl flex items-center justify-center text-voca-muted hover:text-voca-ink hover:bg-voca-surface-low transition-colors active:scale-95 cursor-pointer"
               type="button"
             >
               <X className="w-6 h-6" />
             </button>
 
             {/* Live Timer Pill */}
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-voca-surface border border-voca-border shadow-xs">
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-voca-surface border border-voca-border shadow-xs">
               <span
                 className={`w-2 h-2 rounded-full ${
                   isPaused ? 'bg-voca-muted' : 'bg-voca-primary animate-pulse'
@@ -395,7 +393,7 @@ export default function SpeakingStudioView() {
               type="button"
               onClick={() => setIsPromptExpanded(!isPromptExpanded)}
               aria-label="Toggle full prompt details"
-              className="min-w-[44px] min-h-[44px] -mr-2 rounded-full flex items-center justify-center text-voca-muted hover:text-voca-ink hover:bg-voca-surface-low transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-voca-muted hover:text-voca-ink hover:bg-voca-surface-low transition-colors cursor-pointer"
               title={isPromptExpanded ? 'Hide prompt details' : 'View full prompt details'}
             >
               {isPromptExpanded ? <ChevronUp className="w-5 h-5" /> : <Info className="w-5 h-5 text-voca-primary" />}
@@ -459,7 +457,7 @@ export default function SpeakingStudioView() {
               onClick={handleRestartSession}
               type="button"
               aria-label="Restart Session"
-              className="w-12 h-12 rounded-full bg-voca-surface hover:bg-voca-surface-high border border-voca-border shadow-xs flex items-center justify-center text-voca-muted hover:text-voca-ink active:scale-95 transition-all cursor-pointer shrink-0"
+              className="w-12 h-12 rounded-xl bg-voca-surface hover:bg-voca-surface-high border border-voca-border shadow-xs flex items-center justify-center text-voca-muted hover:text-voca-ink active:scale-95 transition-all cursor-pointer shrink-0"
               title="Restart session"
             >
               <RotateCcw className="w-5 h-5 text-voca-ink" />
@@ -469,7 +467,7 @@ export default function SpeakingStudioView() {
             <button
               onClick={handleAttemptStop}
               type="button"
-              className="flex-1 h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm shadow-lg shadow-voca-tangerine/25 flex items-center justify-center gap-2 active:scale-98 transition-all cursor-pointer"
+              className="flex-1 h-13 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm shadow-sm flex items-center justify-center gap-2 active:scale-98 transition-all cursor-pointer"
             >
               <Check className="w-5 h-5 stroke-[2.5]" />
               <span>Done Speaking</span>
@@ -480,7 +478,7 @@ export default function SpeakingStudioView() {
               onClick={handleTogglePause}
               type="button"
               aria-label={isPaused ? 'Resume recording' : 'Pause recording'}
-              className="w-12 h-12 rounded-full bg-voca-surface hover:bg-voca-surface-high border border-voca-border shadow-xs flex items-center justify-center text-voca-ink active:scale-95 transition-all cursor-pointer shrink-0"
+              className="w-12 h-12 rounded-xl bg-voca-surface hover:bg-voca-surface-high border border-voca-border shadow-xs flex items-center justify-center text-voca-ink active:scale-95 transition-all cursor-pointer shrink-0"
               title={isPaused ? 'Resume recording' : 'Pause recording'}
             >
               {isPaused ? (
@@ -495,8 +493,8 @@ export default function SpeakingStudioView() {
         {/* Accidental Brief Recording Guard Modal (Nielsen Heuristic #5) */}
         {showTooShortWarning && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in">
-            <div className="w-full max-w-sm rounded-3xl bg-voca-canvas border border-voca-border p-6 shadow-2xl text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-voca-tangerine-subtle text-voca-primary flex items-center justify-center mx-auto border border-voca-tangerine/30">
+            <div className="w-full max-w-sm rounded-2xl bg-voca-canvas border border-voca-border p-6 shadow-2xl text-center space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-voca-subtle text-voca-primary flex items-center justify-center mx-auto border border-voca-border">
                 <Info className="w-6 h-6 text-voca-tangerine" />
               </div>
               <div>
@@ -511,14 +509,14 @@ export default function SpeakingStudioView() {
                 <button
                   type="button"
                   onClick={handleResumeFromTooShort}
-                  className="w-full h-12 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm shadow-xs cursor-pointer transition-all active:scale-95"
+                  className="w-full h-12 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm shadow-xs cursor-pointer transition-all active:scale-95"
                 >
                   Keep Speaking
                 </button>
                 <button
                   type="button"
                   onClick={handleRestartSession}
-                  className="w-full h-11 rounded-full bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-xs cursor-pointer transition-colors"
+                  className="w-full h-11 rounded-xl bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-xs cursor-pointer transition-colors"
                 >
                   Start Over
                 </button>
@@ -545,20 +543,20 @@ export default function SpeakingStudioView() {
     const prepProgress = ((initialPrepSeconds - prepSecondsLeft) / initialPrepSeconds) * 100
 
     return (
-      <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-4 sm:px-6 py-6 max-w-lg mx-auto">
+      <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-5 sm:px-8 py-6 max-w-lg mx-auto">
         <header className="flex items-center justify-between w-full mb-4">
           <button
             onClick={() => {
               if (prepTimerRef.current) clearInterval(prepTimerRef.current)
               setStep('prompt')
             }}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
+            className="flex items-center justify-center w-10 h-10 rounded-lg bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
             type="button"
             aria-label="Cancel preparation"
           >
             <ArrowLeft className="w-5 h-5 text-voca-ink" />
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display bg-voca-tangerine-subtle px-3 py-1 rounded-full">
+          <span className="text-xs font-bold uppercase tracking-wider text-voca-muted font-display">
             Preparation Phase
           </span>
         </header>
@@ -622,7 +620,7 @@ export default function SpeakingStudioView() {
           <button
             onClick={handleSkipPrepToSpeak}
             type="button"
-            className="w-full flex items-center justify-center gap-2 h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-base shadow-md active:scale-[0.98] transition-all cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 h-13 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base shadow-sm active:scale-[0.99] transition-all cursor-pointer"
           >
             <span>I'm Ready to Speak</span>
             <ArrowRight className="w-5 h-5" />
@@ -637,17 +635,17 @@ export default function SpeakingStudioView() {
   // ==========================================
   if (step === 'review') {
     return (
-      <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-4 sm:px-6 py-6 max-w-lg mx-auto">
+      <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-5 sm:px-8 py-6 max-w-lg mx-auto">
         <header className="flex items-center justify-between w-full mb-4">
           <button
             onClick={handleDiscard}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
+            className="flex items-center justify-center w-10 h-10 rounded-lg bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
             type="button"
             aria-label="Discard and return"
           >
             <ArrowLeft className="w-5 h-5 text-voca-ink" />
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display bg-voca-tangerine-subtle px-3 py-1 rounded-full">
+          <span className="text-xs font-bold uppercase tracking-wider text-voca-muted font-display">
             Session Take Ready
           </span>
         </header>
@@ -655,8 +653,8 @@ export default function SpeakingStudioView() {
         <main className="flex-1 flex flex-col justify-center w-full my-auto">
           {/* Celebratory Tag */}
           <div className="flex flex-col items-center text-center mb-6">
-            <div className="w-14 h-14 rounded-full bg-voca-tangerine-subtle text-voca-primary flex items-center justify-center mb-3 shadow-xs">
-              <Sparkles className="w-7 h-7" />
+            <div className="w-12 h-12 rounded-xl bg-voca-subtle text-voca-primary flex items-center justify-center mb-3 shadow-xs">
+              <Sparkles className="w-6 h-6 text-voca-tangerine" />
             </div>
             <h1 className="font-display text-2xl font-bold text-voca-ink">
               Take captured
@@ -672,10 +670,10 @@ export default function SpeakingStudioView() {
               <button
                 onClick={toggleAudioPlayback}
                 type="button"
-                className="flex items-center justify-center w-14 h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface shadow-md cursor-pointer transition-transform active:scale-95"
+                className="flex items-center justify-center w-12 h-12 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface shadow-xs cursor-pointer transition-transform active:scale-95"
                 aria-label={isPlaying ? 'Pause playback' : 'Play take'}
               >
-                {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 fill-current ml-0.5" />}
+                {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
               </button>
 
               <div className="flex flex-col">
@@ -701,7 +699,7 @@ export default function SpeakingStudioView() {
             <button
               onClick={handleDiscard}
               type="button"
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-voca-surface-low border border-voca-border text-xs font-semibold text-voca-muted hover:text-voca-ink transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-voca-surface-low border border-voca-border text-xs font-semibold text-voca-muted hover:text-voca-ink transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Discard & Re-record</span>
@@ -713,7 +711,7 @@ export default function SpeakingStudioView() {
           <button
             onClick={handleAnalyze}
             type="button"
-            className="w-full flex items-center justify-center gap-2 h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-base shadow-md active:scale-[0.98] transition-all cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 h-13 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base shadow-sm active:scale-[0.99] transition-all cursor-pointer"
           >
             <span>Analyze Take & Get Feedback</span>
             <ArrowRight className="w-5 h-5" />
@@ -734,20 +732,20 @@ export default function SpeakingStudioView() {
   // Shows topic/prompt BEFORE the 15-second countdown begins!
   // ==========================================
   return (
-    <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-4 sm:px-6 py-6 max-w-lg mx-auto">
+    <div className="bg-voca-canvas text-voca-ink min-h-screen flex flex-col justify-between px-5 sm:px-8 py-6 max-w-lg mx-auto">
       <div className="flex flex-col w-full pb-4 select-none">
         {/* Top Header */}
         <header className="flex items-center justify-between w-full mb-4">
           <button
             onClick={() => navigate(isChallengeMode ? '/challenges' : '/dashboard')}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
+            className="flex items-center justify-center w-10 h-10 rounded-lg bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
             type="button"
             aria-label="Go back"
           >
             <ArrowLeft className="w-5 h-5 text-voca-ink" />
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display bg-voca-tangerine-subtle px-3 py-1 rounded-full">
-            {challenge ? challenge.title : 'Speaking Studio'}
+          <span className="text-xs font-semibold text-voca-muted font-display bg-voca-subtle px-3 py-1 rounded-md">
+            {challenge ? challenge.title : 'Speaking Practice'}
           </span>
         </header>
 
@@ -771,45 +769,26 @@ export default function SpeakingStudioView() {
           </div>
         )}
 
-        {/* 1. Speaking Prompt Card (Dynamically Generated with Firebase AI) */}
+        {/* 1. Speaking Prompt Card */}
         <div className="relative w-full rounded-2xl bg-voca-surface p-5 border border-voca-border shadow-xs mb-4">
           <div className="flex items-center justify-between pb-3 mb-2 border-b border-voca-surface-low">
             <div className="flex items-center gap-1.5">
               <Volume2 className="w-4 h-4 text-voca-primary" />
-              <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display">
-                Speaking Scenario
+              <span className="text-xs font-bold uppercase tracking-wider text-voca-muted font-display">
+                Speaking Prompt
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleGenerateNewScenario}
-                disabled={isGeneratingScenario}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-voca-tangerine-subtle hover:bg-voca-tangerine/20 text-xs font-semibold text-voca-primary transition-all active:scale-95 cursor-pointer disabled:opacity-50"
-                title="Generate a fresh speaking scenario with AI"
-              >
-                <Sparkles className={`w-3.5 h-3.5 text-voca-tangerine ${isGeneratingScenario ? 'animate-spin' : ''}`} />
-                <span>{isGeneratingScenario ? 'Generating...' : 'New AI Topic'}</span>
-              </button>
-              <span className="px-2.5 py-1 rounded-full bg-voca-subtle text-xs font-semibold text-voca-muted tabular-nums">
-                {targetDurationSeconds}s speaking
-              </span>
-            </div>
+            <button
+              type="button"
+              onClick={handleGenerateNewScenario}
+              disabled={isGeneratingScenario}
+              className="h-8 px-3 rounded-lg bg-voca-subtle hover:bg-voca-surface-high border border-voca-border text-xs font-semibold text-voca-ink flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 active:scale-95"
+              title="Generate a fresh speaking topic with AI"
+            >
+              <Sparkles className={`w-3.5 h-3.5 text-voca-tangerine ${isGeneratingScenario ? 'animate-spin' : ''}`} />
+              <span>{isGeneratingScenario ? 'Generating...' : 'New Topic'}</span>
+            </button>
           </div>
-
-          {/* AI Theme & Source Badges */}
-          {scenario && !isGeneratingScenario && (
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              {scenario.context && (
-                <span className="text-xs font-semibold text-voca-ink px-2.5 py-0.5 rounded-md bg-voca-surface-low border border-voca-border">
-                  {scenario.context}
-                </span>
-              )}
-              <span className="text-[10px] uppercase font-bold tracking-wider text-voca-primary bg-voca-tangerine-subtle px-2 py-0.5 rounded-md">
-                {scenario.source === 'ON_DEVICE_AI' ? 'On-Device AI' : scenario.source === 'CLOUD_AI' ? 'Cloud Gemini' : 'Adaptive Bank'}
-              </span>
-            </div>
-          )}
 
           {/* Prompt Content */}
           {isGeneratingScenario ? (
@@ -822,39 +801,7 @@ export default function SpeakingStudioView() {
               “{activePrompt}”
             </p>
           )}
-
-          {/* AI Focus Tip */}
-          {scenario?.focusTip && !isGeneratingScenario && (
-            <div className="mt-3 pt-3 border-t border-voca-surface-low flex items-start gap-2 text-xs text-voca-muted font-body">
-              <span className="font-bold text-voca-ink shrink-0">Focus tip:</span>
-              <span className="leading-relaxed">{scenario.focusTip}</span>
-            </div>
-          )}
         </div>
-
-        {/* 2. Challenge Mission & Focus Points (if challenge mode) */}
-        {challenge && (
-          <div className="mb-4 rounded-2xl bg-voca-surface border border-voca-border p-4 shadow-xs space-y-3">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-voca-primary font-display uppercase tracking-wider">
-              <Target className="w-4 h-4" />
-              <span>Your Mission</span>
-            </div>
-            <p className="text-xs text-voca-ink font-body leading-relaxed">{challenge.mission}</p>
-            <div className="pt-2 border-t border-voca-surface-low">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-voca-muted font-display block mb-1.5">
-                What to focus on:
-              </span>
-              <ul className="space-y-1.5">
-                {challenge.focusPoints.map((pt, i) => (
-                  <li key={i} className="flex items-center gap-2 text-xs text-voca-muted font-body">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-voca-success shrink-0" />
-                    <span>{pt}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
 
         {/* Time Structure Breakdown Banner */}
         <div className="rounded-xl bg-voca-surface-low p-3.5 border border-voca-border/80 flex items-center justify-between text-xs text-voca-muted font-body mb-4">
@@ -876,7 +823,7 @@ export default function SpeakingStudioView() {
         <button
           onClick={handleStartPrep}
           type="button"
-          className="w-full flex items-center justify-center gap-2 h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-base shadow-md active:scale-[0.98] transition-all cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 h-13 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base shadow-sm active:scale-[0.99] transition-all cursor-pointer"
         >
           <span>Start {initialPrepSeconds}s Preparation</span>
           <ArrowRight className="w-5 h-5" />
@@ -886,7 +833,7 @@ export default function SpeakingStudioView() {
         <button
           onClick={handleStartRecording}
           type="button"
-          className="text-xs font-semibold text-voca-muted hover:text-voca-ink py-1 transition-colors cursor-pointer"
+          className="text-xs font-semibold text-voca-muted hover:text-voca-ink py-2 transition-colors cursor-pointer"
         >
           Skip preparation and speak immediately
         </button>

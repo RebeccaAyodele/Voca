@@ -44,11 +44,9 @@ export default function WelcomeView() {
 
         {/* Editorial Hierarchy & Brand Wordmark */}
         <div className="flex flex-col items-center text-center px-4 max-w-sm shrink-0 my-auto">
-          {/* Micro Category Pill Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-voca-tangerine-subtle/50 mb-1.5 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-voca-tangerine"></span>
-            <span className="text-[10px] font-bold text-voca-primary tracking-wider uppercase font-display">Speech &amp; Resonance</span>
-          </div>
+          <span className="text-[11px] font-bold text-voca-muted tracking-wider uppercase font-display mb-1">
+            Speech &amp; Resonance
+          </span>
 
           {/* Master Brand Wordmark */}
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-voca-ink mb-0.5">
@@ -81,7 +79,7 @@ export default function WelcomeView() {
         {/* Primary Action Button */}
         <button
           onClick={() => navigate('/auth')}
-          className="w-full max-w-sm h-12 sm:h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-voca-tangerine/30 active:scale-[0.98] transition-all duration-200 cursor-pointer"
+          className="w-full max-w-sm h-12 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all duration-200 cursor-pointer"
           type="button"
         >
           <span>Get started</span>
@@ -91,7 +89,7 @@ export default function WelcomeView() {
         {/* Secondary Sign-in Button */}
         <button
           onClick={() => navigate('/auth?mode=signin')}
-          className="py-1 px-4 rounded-full text-voca-muted hover:text-voca-ink text-xs font-semibold transition-colors duration-150 flex items-center gap-1 group cursor-pointer"
+          className="py-2 px-4 rounded-lg text-voca-muted hover:text-voca-ink text-xs font-semibold transition-colors duration-150 flex items-center gap-1 group cursor-pointer"
           type="button"
         >
           <span>I already have an account</span>

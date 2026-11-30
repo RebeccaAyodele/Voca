@@ -56,7 +56,7 @@ export default function HybridDiagnosticsDrawer({ isOpen, onClose }: Diagnostics
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-voca-muted hover:text-voca-ink hover:bg-voca-subtle cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-voca-muted hover:text-voca-ink hover:bg-voca-subtle cursor-pointer"
             aria-label="Close diagnostics"
           >
             <X className="w-4 h-4" />
@@ -155,7 +155,7 @@ export default function HybridDiagnosticsDrawer({ isOpen, onClose }: Diagnostics
               onClick={handleRun}
               disabled={isRunning}
               type="button"
-              className="w-full h-11 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-xs flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-60"
+              className="w-full h-11 px-4 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-xs flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-60"
             >
               {isRunning ? (
                 <>

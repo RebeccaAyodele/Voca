@@ -126,7 +126,7 @@ export default function AppLayout() {
             className="flex items-center justify-between p-2 rounded-xl hover:bg-voca-surface-low transition-colors cursor-pointer group"
           >
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-voca-tangerine-subtle text-voca-primary font-display font-extrabold text-sm flex items-center justify-center border border-voca-tangerine/30">
+              <div className="w-9 h-9 rounded-lg bg-voca-subtle text-voca-ink font-display font-extrabold text-sm flex items-center justify-center border border-voca-border">
                 {userInitial}
               </div>
               <div className="overflow-hidden">
@@ -134,12 +134,12 @@ export default function AppLayout() {
                   {displayName}
                 </p>
                 {profile?.isAnonymous ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full font-display mt-0.5">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md font-display mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                     Judge Demo
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-display mt-0.5">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md font-display mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     Member
                   </span>
@@ -171,11 +171,11 @@ export default function AppLayout() {
                 Voca
               </span>
               {profile?.isAnonymous ? (
-                <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full font-display ml-1">
+                <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md font-display ml-1">
                   Demo
                 </span>
               ) : (
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-display ml-1">
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md font-display ml-1">
                   Member
                 </span>
               )}
@@ -184,11 +184,11 @@ export default function AppLayout() {
             <button
               onClick={() => setIsDiagnosticsOpen(true)}
               type="button"
-              className="w-9 h-9 rounded-full bg-voca-subtle flex items-center justify-center text-voca-primary cursor-pointer active:scale-95 transition-all"
+              className="w-9 h-9 rounded-lg bg-voca-subtle flex items-center justify-center text-voca-ink hover:bg-voca-surface-high cursor-pointer active:scale-95 transition-all"
               title="Hybrid AI Telemetry"
               aria-label="Open Hybrid AI Telemetry"
             >
-              <Cpu className="w-4 h-4" />
+              <Cpu className="w-4 h-4 text-voca-tangerine" />
             </button>
           </div>
         </header>

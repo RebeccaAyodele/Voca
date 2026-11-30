@@ -203,7 +203,7 @@ export default function SkillMapView() {
         <button
           onClick={() => navigate('/studio')}
           type="button"
-          className="self-start sm:self-auto h-11 px-5 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-xs flex items-center gap-2 shadow-sm cursor-pointer active:scale-95 transition-all"
+          className="self-start sm:self-auto h-12 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer active:scale-95 transition-all"
         >
           <span>Practise in Studio</span>
           <ArrowRight className="w-4 h-4" />

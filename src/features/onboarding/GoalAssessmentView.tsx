@@ -77,7 +77,7 @@ export default function GoalAssessmentView() {
         <div className="flex items-center justify-between py-1 mb-2 sm:mb-3 shrink-0">
           <button
             onClick={() => navigate('/auth')}
-            className="w-10 h-10 rounded-full bg-voca-subtle flex items-center justify-center text-voca-ink hover:bg-voca-surface-high transition-transform active:scale-95 shadow-xs cursor-pointer"
+            className="w-10 h-10 rounded-lg bg-voca-subtle flex items-center justify-center text-voca-ink hover:bg-voca-surface-high transition-transform active:scale-95 shadow-xs cursor-pointer"
             type="button"
             aria-label="Go back"
           >
@@ -166,7 +166,7 @@ export default function GoalAssessmentView() {
           onClick={handleContinue}
           disabled={saving}
           type="button"
-          className="w-full h-13 sm:h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-voca-tangerine/25 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+          className="w-full h-13 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
         >
           <span>{saving ? 'Saving goals...' : 'Continue to Dashboard'}</span>
           <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />

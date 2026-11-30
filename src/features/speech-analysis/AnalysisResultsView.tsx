@@ -209,7 +209,7 @@ export default function AnalysisResultsView() {
         <header className="flex items-center justify-between w-full mb-4">
           <button
             onClick={() => navigate('/studio')}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
+            className="flex items-center justify-center w-10 h-10 rounded-xl bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
             type="button"
             aria-label="Go back"
           >
@@ -270,7 +270,7 @@ export default function AnalysisResultsView() {
               navigate(`/studio?${query.toString()}`)
             }}
             type="button"
-            className="w-full h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-voca-tangerine/20 cursor-pointer active:scale-[0.98] transition-all"
+            className="w-full h-13 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm cursor-pointer active:scale-[0.99] transition-all"
           >
             <RotateCcw className="w-5 h-5" />
             <span>Record Again</span>
@@ -278,7 +278,7 @@ export default function AnalysisResultsView() {
           <button
             onClick={() => navigate('/challenges')}
             type="button"
-            className="w-full h-12 rounded-full bg-transparent hover:bg-voca-subtle text-voca-muted font-display font-semibold text-sm flex items-center justify-center cursor-pointer transition-colors"
+            className="w-full h-12 px-6 rounded-xl bg-transparent hover:bg-voca-subtle text-voca-muted font-display font-semibold text-sm flex items-center justify-center cursor-pointer transition-colors"
           >
             Return to Challenges
           </button>
@@ -297,13 +297,13 @@ export default function AnalysisResultsView() {
         <header className="flex items-center justify-between w-full mb-4">
           <button
             onClick={() => navigate('/studio')}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
+            className="flex items-center justify-center w-10 h-10 rounded-lg bg-voca-subtle hover:bg-voca-surface-high transition-colors shadow-xs active:scale-95 cursor-pointer"
             type="button"
             aria-label="Go back"
           >
             <ArrowLeft className="w-5 h-5 text-voca-ink" />
           </button>
-          <span className="font-display font-bold text-xs uppercase tracking-wider text-voca-primary bg-voca-tangerine-subtle/60 px-3 py-1 rounded-full">
+          <span className="font-display font-bold text-xs uppercase tracking-wider text-voca-muted">
             {challenge ? challenge.title : 'Speech Analysis Complete'}
           </span>
         </header>
@@ -321,7 +321,7 @@ export default function AnalysisResultsView() {
         {/* Dynamic Scenario Prompt Recalled */}
         {promptParam && (
           <div className="mb-5 rounded-2xl bg-voca-surface p-4 border border-voca-border shadow-xs">
-            <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-voca-muted font-display block mb-1">
               Speaking Drill Topic
             </span>
             <p className="font-display text-base font-semibold text-voca-ink leading-relaxed">
@@ -337,7 +337,7 @@ export default function AnalysisResultsView() {
           <div className="rounded-2xl bg-voca-surface p-5 border border-voca-border shadow-xs mb-5 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-voca-muted font-display block">
                   Acoustic Fingerprint
                 </span>
                 <h2 className="font-display text-lg font-bold text-voca-ink">
@@ -345,8 +345,8 @@ export default function AnalysisResultsView() {
                 </h2>
               </div>
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold font-display bg-voca-tangerine-subtle text-voca-primary">
-                  <Activity className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold font-display bg-voca-subtle text-voca-ink">
+                  <Activity className="w-3.5 h-3.5 text-voca-tangerine" />
                   <span>{signalMetrics.pitchDynamicRangeSemitones} semitones dynamic range</span>
                 </span>
               </div>
@@ -431,7 +431,7 @@ export default function AnalysisResultsView() {
                 <button
                   onClick={togglePlayAudio}
                   type="button"
-                  className="w-10 h-10 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface flex items-center justify-center shadow-xs cursor-pointer active:scale-95 transition-all"
+                  className="w-11 h-11 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface flex items-center justify-center shadow-xs cursor-pointer active:scale-95 transition-all"
                   aria-label={isPlaying ? 'Pause sample' : 'Play audio sample'}
                 >
                   {isPlaying ? (
@@ -816,7 +816,7 @@ export default function AnalysisResultsView() {
                 type="button"
                 onClick={() => setIsDiagnosticsOpen(true)}
                 title="Tap to inspect hybrid AI routing telemetry"
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-voca-tangerine-subtle text-voca-primary border border-voca-tangerine/30 hover:bg-voca-tangerine/20 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-voca-subtle hover:bg-voca-surface-high border border-voca-border text-voca-ink transition-colors cursor-pointer"
               >
                 <Cpu className="w-3.5 h-3.5 text-voca-tangerine" />
                 <span>
@@ -859,8 +859,8 @@ export default function AnalysisResultsView() {
             </div>
 
             {/* Core Improvement Focus */}
-            <div className="rounded-2xl bg-voca-surface p-5 border border-voca-tangerine/30 shadow-xs">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display block mb-1">
+            <div className="rounded-2xl bg-voca-surface p-5 border border-voca-border shadow-xs">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-voca-muted font-display block mb-1">
                 Priority Physical Focus
               </span>
               {feedback.improvements.slice(0, 1).map((imp, i) => (
@@ -880,8 +880,8 @@ export default function AnalysisResultsView() {
 
         {/* Targeted Next Practice Drill */}
         {feedback?.nextExercise && (
-          <div className="rounded-2xl bg-gradient-to-r from-voca-surface via-voca-surface to-voca-tangerine-subtle/40 border border-voca-tangerine/40 p-5 shadow-xs mb-5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display block mb-1">
+          <div className="rounded-2xl bg-voca-surface border border-voca-border p-5 shadow-xs mb-5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-voca-muted font-display block mb-1">
               Next Recommended Drill
             </span>
             <h3 className="font-display font-bold text-base text-voca-ink">
@@ -891,13 +891,13 @@ export default function AnalysisResultsView() {
               {feedback.nextExercise.instruction}
             </p>
             <div className="mt-3 flex items-center justify-between">
-              <span className="text-xs font-semibold text-voca-primary font-display">
+              <span className="text-xs font-semibold text-voca-muted font-display">
                 Duration: {feedback.nextExercise.targetDurationSeconds} seconds
               </span>
               <button
                 onClick={() => navigate('/studio')}
                 type="button"
-                className="h-10 px-4 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-all"
+                className="h-10 px-4 rounded-lg bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-all"
               >
                 <span>Try this drill now</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -911,7 +911,7 @@ export default function AnalysisResultsView() {
           <button
             onClick={() => navigate('/studio')}
             type="button"
-            className="flex-1 h-12 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all active:scale-[0.98]"
+            className="flex-1 h-13 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Practice Another Take</span>
@@ -920,7 +920,7 @@ export default function AnalysisResultsView() {
           <button
             onClick={() => navigate('/dashboard')}
             type="button"
-            className="flex-1 h-12 rounded-full bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-sm flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-[0.98]"
+            className="flex-1 h-13 px-6 rounded-xl bg-voca-surface hover:bg-voca-surface-high border border-voca-border text-voca-ink font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-[0.99]"
           >
             <span>Back to Dashboard</span>
             <ArrowRight className="w-4 h-4 text-voca-primary" />

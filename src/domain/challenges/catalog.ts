@@ -57,7 +57,7 @@ export const CHALLENGES: Challenge[] = [
     title: 'The 60-Second Challenge',
     categoryId: 'spontaneous-speaking',
     difficulty: 'Beginner',
-    estimatedMinutes: '2–3 min',
+    estimatedMinutes: '1 min',
     tagline: 'Speak about a random topic for one minute without preparation.',
     skillsAssessed: ['Fluency', 'Vocabulary', 'Coherence'],
     mission: 'Speak continuously about the prompt for 60 seconds without long halts. Express a complete thought from start to finish.',

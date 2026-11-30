@@ -133,11 +133,9 @@ export default function ProgressView() {
           <span>Back to Home</span>
         </button>
 
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-voca-tangerine-subtle text-voca-primary text-xs font-semibold tracking-wide mb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-voca-tangerine" />
-          <span>VOICE TRANSFORMATION</span>
-          <span className="text-voca-muted font-normal ml-1">• {streakDays} {streakDays === 1 ? 'Day' : 'Days'} Streak</span>
-        </div>
+        <span className="text-xs font-bold uppercase tracking-wider text-voca-muted font-display block mb-1">
+          Acoustic Progress • {streakDays} {streakDays === 1 ? 'Day' : 'Days'} Streak
+        </span>
 
         <h1 className="font-display text-3xl font-extrabold text-voca-ink tracking-tight">
           Your Voice in Motion
@@ -167,7 +165,7 @@ export default function ProgressView() {
               Hear the Difference
             </h2>
           </div>
-          <div className="w-9 h-9 rounded-full bg-voca-tangerine-subtle text-voca-primary flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-voca-subtle text-voca-ink flex items-center justify-center">
             <Volume2 className="w-4 h-4" />
           </div>
         </div>
@@ -185,7 +183,7 @@ export default function ProgressView() {
             <button
               onClick={() => navigate('/challenges')}
               type="button"
-              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-voca-tangerine text-voca-surface text-xs font-bold font-display shadow-xs hover:bg-voca-tangerine-hover transition-all cursor-pointer"
+              className="mt-2 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-voca-tangerine text-voca-surface text-xs font-bold font-display shadow-xs hover:bg-voca-tangerine-hover transition-all cursor-pointer"
             >
               <Mic className="w-3.5 h-3.5" />
               <span>Record your first take</span>
@@ -204,7 +202,7 @@ export default function ProgressView() {
                       handlePlayRecording('baseline', first.blob)
                     }
                   }}
-                  className="w-10 h-10 rounded-full bg-voca-surface border border-voca-border hover:bg-voca-surface-high text-voca-ink flex items-center justify-center shadow-xs cursor-pointer active:scale-95 transition-all"
+                  className="w-11 h-11 rounded-xl bg-voca-surface border border-voca-border hover:bg-voca-surface-high text-voca-ink flex items-center justify-center shadow-xs cursor-pointer active:scale-95 transition-all"
                   aria-label="Play Day 1 Baseline sample"
                 >
                   {activePlayingId === 'baseline' ? (
@@ -245,7 +243,7 @@ export default function ProgressView() {
                       handlePlayRecording('latest', latest.blob)
                     }
                   }}
-                  className="w-10 h-10 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition-all"
+                  className="w-11 h-11 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition-all"
                   aria-label="Play Today's Latest Take"
                 >
                   {activePlayingId === 'latest' ? (
@@ -307,7 +305,7 @@ export default function ProgressView() {
             <div className="p-4 rounded-xl bg-voca-surface-low border border-voca-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-voca-ink font-display">Talking Speed</span>
-                <span className="text-[10px] font-bold text-voca-primary bg-voca-tangerine-subtle px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-voca-muted bg-voca-subtle px-2 py-0.5 rounded-md">
                   {sessions.length > 1 ? `${deltaWpm >= 0 ? '+' : ''}${deltaWpm} WPM shift` : 'Initial Baseline'}
                 </span>
               </div>
@@ -335,7 +333,7 @@ export default function ProgressView() {
             <div className="p-4 rounded-xl bg-voca-surface-low border border-voca-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-voca-ink font-display">Natural Pauses</span>
-                <span className="text-[10px] font-bold text-voca-primary bg-voca-tangerine-subtle px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-voca-muted bg-voca-subtle px-2 py-0.5 rounded-md">
                   Thought Breaks
                 </span>
               </div>
@@ -363,7 +361,7 @@ export default function ProgressView() {
             <div className="p-4 rounded-xl bg-voca-surface-low border border-voca-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-voca-ink font-display">Word Fillers</span>
-                <span className="text-[10px] font-bold text-voca-primary bg-voca-tangerine-subtle px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-voca-muted bg-voca-subtle px-2 py-0.5 rounded-md">
                   Clean Flow
                 </span>
               </div>
@@ -391,7 +389,7 @@ export default function ProgressView() {
             <div className="p-4 rounded-xl bg-voca-surface-low border border-voca-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-voca-ink font-display">Pitch Dynamic Range</span>
-                <span className="text-[10px] font-bold text-voca-primary bg-voca-tangerine-subtle px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-voca-muted bg-voca-subtle px-2 py-0.5 rounded-md">
                   Expression
                 </span>
               </div>
@@ -419,7 +417,7 @@ export default function ProgressView() {
             <div className="p-4 rounded-xl bg-voca-surface-low border border-voca-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-voca-ink font-display">Vocal Stability</span>
-                <span className="text-[10px] font-bold text-voca-primary bg-voca-tangerine-subtle px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-voca-muted bg-voca-subtle px-2 py-0.5 rounded-md">
                   Poise
                 </span>
               </div>
@@ -447,7 +445,7 @@ export default function ProgressView() {
             <div className="p-4 rounded-xl bg-voca-surface-low border border-voca-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-voca-ink font-display">Focus Area</span>
-                <span className="text-[10px] font-bold text-voca-primary bg-voca-tangerine-subtle px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-voca-muted bg-voca-subtle px-2 py-0.5 rounded-md">
                   {latestSession ? latestSession.priorityArea : 'Clarity'}
                 </span>
               </div>
@@ -604,10 +602,10 @@ export default function ProgressView() {
         <button
           onClick={() => navigate('/challenges')}
           type="button"
-          className="w-full flex items-center justify-center gap-2 h-14 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-base shadow-md active:scale-[0.98] transition-all cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 h-13 sm:h-14 px-6 rounded-xl bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm sm:text-base shadow-sm active:scale-[0.99] transition-all cursor-pointer"
         >
           <Mic className="w-5 h-5" />
-          <span>Continue Practice (Today's Challenge)</span>
+          <span>Continue Practice</span>
         </button>
       </div>
     </div>

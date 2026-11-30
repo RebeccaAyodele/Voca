@@ -95,7 +95,7 @@ export default function ProfileView() {
       {/* Account Info Card */}
       <div className="rounded-2xl bg-voca-surface border border-voca-border p-5 shadow-xs flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-full bg-voca-tangerine-subtle text-voca-primary flex items-center justify-center font-display font-extrabold text-lg">
+          <div className="w-12 h-12 rounded-xl bg-voca-subtle text-voca-ink flex items-center justify-center font-display font-extrabold text-lg border border-voca-border">
             {profile?.displayName?.[0]?.toUpperCase() || <User className="w-6 h-6" />}
           </div>
           <div>
@@ -107,11 +107,11 @@ export default function ProfileView() {
                 {profile?.email || (profile?.isAnonymous ? 'Demo session (Judges)' : 'Personal account')}
               </span>
               {profile?.isAnonymous ? (
-                <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full font-display">
+                <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md font-display">
                   Judge Demo
                 </span>
               ) : (
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-display">
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md font-display">
                   Member
                 </span>
               )}
@@ -122,7 +122,7 @@ export default function ProfileView() {
         <button
           onClick={handleSignOut}
           type="button"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-voca-subtle hover:bg-voca-surface-high border border-voca-border text-xs font-semibold text-voca-muted hover:text-voca-ink transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-voca-subtle hover:bg-voca-surface-high border border-voca-border text-xs font-semibold text-voca-muted hover:text-voca-ink transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Sign out</span>
@@ -213,7 +213,7 @@ export default function ProfileView() {
             onClick={handleClearLocalData}
             disabled={isClearing}
             type="button"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>{isClearing ? 'Clearing...' : 'Clear cache'}</span>

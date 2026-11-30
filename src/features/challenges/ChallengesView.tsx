@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Sparkles,
   ArrowRight,
   Clock,
   Flame,
@@ -12,7 +11,6 @@ import {
 import {
   CHALLENGE_CATEGORIES,
   CHALLENGES,
-  TODAY_DAILY_CHALLENGE,
   type Challenge,
   type ChallengeCategoryId
 } from '@/domain/challenges'
@@ -57,58 +55,21 @@ export default function ChallengesView() {
     <div className="px-4 sm:px-6 py-8 max-w-xl sm:max-w-4xl mx-auto space-y-6 pb-28 md:pb-12">
       {/* View Header */}
       <div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-voca-tangerine-subtle text-voca-primary text-xs font-bold uppercase tracking-wider font-display mb-2">
-          <Sparkles className="w-3.5 h-3.5 text-voca-tangerine" />
-          <span>Daily Practice</span>
-        </div>
+        <span className="text-xs font-bold uppercase tracking-wider text-voca-muted font-display block mb-1">
+          Targeted Practice
+        </span>
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-voca-ink tracking-tight">
-          Challenges
+          Challenges Library
         </h1>
         <p className="text-sm sm:text-base text-voca-muted font-body mt-1">
-          Small speaking exercises. Real communication growth.
+          Focused speaking exercises designed to build specific communication skills.
         </p>
-      </div>
-
-      {/* Today's Single Challenge Hero Card */}
-      <div className="relative rounded-3xl bg-voca-surface border border-voca-border p-6 shadow-xs overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div className="space-y-2 max-w-lg">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-voca-primary font-display bg-voca-tangerine-subtle px-3 py-1 rounded-full">
-              Today's Challenge
-            </span>
-            <span className="flex items-center gap-1 text-xs sm:text-sm text-voca-muted font-body">
-              <Clock className="w-3.5 h-3.5 text-voca-gold" />
-              <span>5–10 min</span>
-            </span>
-          </div>
-
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-voca-ink tracking-tight">
-            {TODAY_DAILY_CHALLENGE.title}
-          </h2>
-
-          <p className="text-sm sm:text-base text-voca-muted font-body leading-relaxed">
-            Can you express a complete thought in just one minute? Practice spontaneous speaking with poise and flow.
-          </p>
-
-          <p className="text-xs font-semibold text-voca-muted">
-            Focus: <span className="text-voca-ink">Spontaneous speaking</span>
-          </p>
-        </div>
-
-        <button
-          onClick={() => setPreviewChallenge(TODAY_DAILY_CHALLENGE)}
-          type="button"
-          className="w-full md:w-auto shrink-0 h-13 px-7 rounded-full bg-voca-tangerine hover:bg-voca-tangerine-hover text-voca-surface font-display font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-voca-tangerine/20 cursor-pointer active:scale-95 transition-all"
-        >
-          <span>Start today's challenge</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
       </div>
 
       {/* Progress & Streak Stats Row */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <div className="p-4 rounded-2xl bg-voca-surface border border-voca-border shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-voca-tangerine-subtle text-voca-primary flex items-center justify-center shrink-0">
+        <div className="p-4 rounded-xl bg-voca-surface border border-voca-border shadow-xs flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-voca-subtle text-voca-primary flex items-center justify-center shrink-0">
             <Award className="w-5 h-5" />
           </div>
           <div>
@@ -117,8 +78,8 @@ export default function ChallengesView() {
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-voca-surface border border-voca-border shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-voca-gold/15 text-voca-gold flex items-center justify-center shrink-0">
+        <div className="p-4 rounded-xl bg-voca-surface border border-voca-border shadow-xs flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-voca-subtle text-voca-tangerine flex items-center justify-center shrink-0">
             <Flame className="w-5 h-5 text-voca-tangerine" />
           </div>
           <div>
@@ -131,24 +92,21 @@ export default function ChallengesView() {
       {/* 2-Tier Exploration: Categories vs Exercises */}
       <div className="space-y-4 pt-2">
         {!selectedCategory ? (
-          /* Tier 1: Just 8 Clean Category Cards */
+          /* Tier 1: 8 Clean Category Cards */
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-voca-border mb-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-voca-ink">Explore Categories</h2>
-                <p className="text-xs text-voca-muted font-body">Choose a specific speaking skill to develop</p>
+                <h2 className="font-display text-xl font-bold text-voca-ink">Explore by Speaking Skill</h2>
+                <p className="text-xs text-voca-muted font-body">Select a focus area to browse dedicated drills</p>
               </div>
-              <span className="text-xs text-voca-muted font-semibold bg-voca-subtle px-3 py-1 rounded-full">
-                8 categories
-              </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               {CHALLENGE_CATEGORIES.map((cat) => (
                 <div
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className="p-4 rounded-2xl bg-voca-surface border border-voca-border hover:border-voca-tangerine hover:shadow-xs transition-all cursor-pointer group flex items-center justify-between"
+                  className="p-5 rounded-xl bg-voca-surface border border-voca-border hover:border-voca-tangerine hover:shadow-xs transition-all cursor-pointer group flex items-center justify-between"
                 >
                   <div className="pr-4">
                     <h3 className="font-display font-bold text-base text-voca-ink group-hover:text-voca-primary transition-colors">
@@ -156,10 +114,10 @@ export default function ChallengesView() {
                     </h3>
                     <p className="text-xs text-voca-muted font-body mt-0.5 leading-snug">{cat.tagline}</p>
                     <span className="inline-block mt-2 text-[10px] font-bold text-voca-muted uppercase tracking-wider font-display">
-                      {cat.challengeCount} {cat.challengeCount === 1 ? 'exercise' : 'exercises'}
+                      {cat.challengeCount} {cat.challengeCount === 1 ? 'drill' : 'drills'}
                     </span>
                   </div>
-                  <div className="w-8 h-8 rounded-full bg-voca-surface-low group-hover:bg-voca-tangerine group-hover:text-voca-surface text-voca-muted flex items-center justify-center transition-colors shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-voca-surface-low group-hover:bg-voca-tangerine group-hover:text-voca-surface text-voca-muted flex items-center justify-center transition-colors shrink-0">
                     <ChevronRight className="w-4 h-4" />
                   </div>
                 </div>
@@ -176,9 +134,9 @@ export default function ChallengesView() {
                 className="flex items-center gap-1.5 text-xs font-bold text-voca-primary hover:underline font-display cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Back to all categories</span>
+                <span>Back to all skills</span>
               </button>
-              <span className="text-xs font-semibold text-voca-muted font-display bg-voca-subtle px-3 py-1 rounded-full">
+              <span className="text-xs font-semibold text-voca-muted font-display bg-voca-subtle px-3 py-1 rounded-md">
                 {activeCategory?.title}
               </span>
             </div>
@@ -188,15 +146,12 @@ export default function ChallengesView() {
                 <div
                   key={challenge.id}
                   onClick={() => setPreviewChallenge(challenge)}
-                  className="p-5 rounded-2xl bg-voca-surface border border-voca-border hover:border-voca-tangerine hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between"
+                  className="p-5 rounded-xl bg-voca-surface border border-voca-border hover:border-voca-tangerine hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full font-display bg-voca-tangerine-subtle text-voca-primary">
-                        {challenge.difficulty}
-                      </span>
-                      <span className="text-xs text-voca-muted font-body flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-voca-gold" />
+                      <span className="text-xs text-voca-muted font-mono font-medium flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-voca-muted" />
                         {challenge.estimatedMinutes}
                       </span>
                     </div>

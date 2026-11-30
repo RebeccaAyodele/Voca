@@ -18,11 +18,22 @@ export default defineConfig({
         theme_color: '#F47B45',
         background_color: '#FBF9F5',
         display: 'standalone',
+        orientation: 'portrait-primary',
+        start_url: '/',
+        scope: '/',
+        id: '/',
         icons: [
           {
-            src: 'icon.png',
-            sizes: '192x192 512x512',
-            type: 'image/png'
+            src: '/icon.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any'
+          },
+          {
+            src: '/icon.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable'
           }
         ]
       }
