@@ -6,6 +6,7 @@
     "rules": "storage.rules"
   },
   "hosting": {
+    "site": "voca-coach-fe63e",
     "public": "dist",
     "ignore": [
       "firebase.json",

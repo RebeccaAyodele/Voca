@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { X, ArrowRight, Upload, CheckCircle2, AlertCircle, Loader2, Briefcase } from 'lucide-react'
 import type { Challenge } from '@/domain/challenges/types'
 import ScrollDurationPicker from '@/components/ui/ScrollDurationPicker'
@@ -28,6 +28,15 @@ export default function ChallengePreviewModal({
   const [isUploading, setIsUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (challenge) {
+      setDuration(Math.max(1, Math.round(challenge.speakingDurationSeconds / 60)))
+      setDeckData(null)
+      setResumeData(null)
+      setUploadError(null)
+    }
+  }, [challenge?.id])
 
   if (!isOpen || !challenge) return null
 

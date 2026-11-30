@@ -15,8 +15,6 @@ export default function ScrollDurationPicker({
 }: ScrollDurationPickerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const isDraggingRef = useRef(false)
-  const startXRef = useRef(0)
-  const startValueRef = useRef(value)
   const [internalValue, setInternalValue] = useState(value)
 
   useEffect(() => {
@@ -25,24 +23,31 @@ export default function ScrollDurationPicker({
 
   const clampMinutes = (v: number) => Math.max(min, Math.min(max, Math.round(v)))
 
-  // Handle direct click or drag on the ruler
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    isDraggingRef.current = true
-    startXRef.current = e.clientX
-    startValueRef.current = internalValue
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRef.current) return
-    const deltaX = e.clientX - startXRef.current
-    // Sensitivity: 50px drag corresponds to 1 minute change
-    const deltaMins = deltaX / 50
-    const nextVal = clampMinutes(startValueRef.current + deltaMins)
+  const updateFromPointer = (clientX: number) => {
+    if (!containerRef.current) return
+    const rect = containerRef.current.getBoundingClientRect()
+    const padding = 28
+    const usableWidth = rect.width - padding * 2
+    const relativeX = Math.max(0, Math.min(usableWidth, clientX - rect.left - padding))
+    const ratio = usableWidth > 0 ? relativeX / usableWidth : 0
+    const rawVal = min + ratio * (max - min)
+    const nextVal = clampMinutes(rawVal)
     if (nextVal !== internalValue) {
       setInternalValue(nextVal)
       onChange(nextVal)
     }
+  }
+
+  // Handle direct click or drag on the ruler
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    isDraggingRef.current = true
+    e.currentTarget.setPointerCapture(e.pointerId)
+    updateFromPointer(e.clientX)
+  }
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return
+    updateFromPointer(e.clientX)
   }
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -103,9 +108,12 @@ export default function ScrollDurationPicker({
         className="relative w-full h-16 rounded-xl bg-voca-surface-low border border-voca-border overflow-hidden cursor-ew-resize flex flex-col justify-end pb-2 px-6 shadow-inner touch-none"
         title="Drag or scroll horizontally to set speaking duration"
       >
-        {/* Needle Indicator in Exact Middle */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
-          <div className="w-2.5 h-2 bg-voca-tangerine rounded-b-sm" />
+        {/* Needle Indicator gliding to current value */}
+        <div
+          style={{ left: `calc(28px + (100% - 56px) * ${(internalValue - min) / (max - min)})` }}
+          className="absolute top-0 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none transition-all duration-150 ease-out"
+        >
+          <div className="w-2.5 h-2 bg-voca-tangerine rounded-b-sm shadow-sm" />
           <div className="w-0.5 h-9 bg-voca-tangerine shadow-sm" />
         </div>
 
@@ -154,7 +162,7 @@ export default function ScrollDurationPicker({
           ))}
         </div>
 
-        {/* Hidden Native Range Slider for Full Keyboard & Accessibility */}
+        {/* Native Range Slider for Full Keyboard & Accessibility */}
         <input
           type="range"
           min={min}
@@ -163,7 +171,7 @@ export default function ScrollDurationPicker({
           value={internalValue}
           onChange={handleSliderChange}
           aria-label="Target speaking duration in minutes"
-          className="absolute inset-0 opacity-0 cursor-ew-resize z-30"
+          className="sr-only"
         />
       </div>
 
