@@ -14,7 +14,8 @@ import {
   ChevronUp,
   Info,
   Lock,
-  Sparkles
+  Sparkles,
+  FileText
 } from 'lucide-react'
 import { AudioRecorderEngine } from '@/services/audio/recorder'
 import { saveAudioRecording } from '@/services/persistence/indexed-db'
@@ -23,6 +24,7 @@ import { useAuthStore } from '@/features/auth/authStore'
 import { generateDynamicScenario, type GeneratedScenario } from '@/services/ai/scenario-generator'
 import { SoundformBlob } from './SoundformBlob'
 import type { AudioRecording, RecorderStatus } from '@/services/audio/audio-types'
+import type { ParsedDeck } from '@/services/documents/deck-parser'
 
 const BASELINE_PROMPT_OPTIONS = [
   'Think of an idea or project you genuinely care about. Explain why it matters to someone hearing it for the first time.',
@@ -37,11 +39,23 @@ export default function SpeakingStudioView() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const challengeId = searchParams.get('challengeId')
+  const durationParam = searchParams.get('duration')
   const challenge = challengeId ? getChallengeById(challengeId) : null
 
   const isChallengeMode = Boolean(challenge)
-  const targetDurationSeconds = challenge ? challenge.speakingDurationSeconds : 15
+  const targetDurationSeconds = durationParam
+    ? parseInt(durationParam, 10)
+    : (challenge ? challenge.speakingDurationSeconds : 15)
   const initialPrepSeconds = challenge ? challenge.prepDurationSeconds : 15
+
+  const [deckData] = useState<ParsedDeck | null>(() => {
+    try {
+      const raw = sessionStorage.getItem('voca_deck_data')
+      return raw ? JSON.parse(raw) : null
+    } catch {
+      return null
+    }
+  })
 
   const [promptIndex] = useState(0)
   const [step, setStep] = useState<StudioStep>('prompt')
@@ -67,6 +81,32 @@ export default function SpeakingStudioView() {
   const [scenario, setScenario] = useState<GeneratedScenario | null>(null)
   const [isGeneratingScenario, setIsGeneratingScenario] = useState(false)
   const [usedPrompts, setUsedPrompts] = useState<string[]>([])
+
+  // Rapid Fire dynamic calculation
+  const isRapidFire = challenge?.challengeType === 'rapid-fire'
+  const rapidFirePrompts = challenge?.rapidFirePrompts || [
+    'What is an underrated skill everyone should learn?',
+    'If you could ban one workplace habit, what would it be?',
+    'What advice would you give your 18-year-old self?',
+    'Name one decision that changed your entire perspective.',
+    'What makes a conversation truly memorable to you?',
+    'How do you know when it is time to pivot?',
+    'What is one common belief you strongly disagree with?',
+    'Describe your ideal working state in three words.'
+  ]
+  const rapidFireInterval = challenge?.rapidFireIntervalSeconds || 5
+  const currentRapidFireIndex = Math.min(
+    Math.floor(secondsElapsed / rapidFireInterval),
+    rapidFirePrompts.length - 1
+  )
+  const currentRapidFirePrompt = rapidFirePrompts[currentRapidFireIndex]
+  const promptSecondsLeft = rapidFireInterval - (secondsElapsed % rapidFireInterval)
+
+  // Storytelling narrative arc calculation
+  const isStorytelling = challenge?.challengeType === 'storytelling'
+  const hookDuration = Math.round(targetDurationSeconds * 0.25)
+  const conflictDuration = Math.round(targetDurationSeconds * 0.75)
+  const storyPhase = secondsElapsed < hookDuration ? 1 : secondsElapsed < conflictDuration ? 2 : 3
 
   const activePrompt = scenario
     ? scenario.prompt
@@ -339,10 +379,14 @@ export default function SpeakingStudioView() {
 
   const handleAnalyze = () => {
     if (!recording) return
+    const promptValue = isRapidFire
+      ? `Rapid Response Drill: ${rapidFirePrompts.slice(0, currentRapidFireIndex + 1).length} questions presented`
+      : activePrompt
+
     const query = new URLSearchParams({
       recId: recording.id,
       ...(challenge ? { challengeId: challenge.id } : {}),
-      ...(activePrompt ? { prompt: activePrompt } : {})
+      ...(promptValue ? { prompt: promptValue } : {})
     })
     navigate(`/analysis?${query.toString()}`)
   }
@@ -417,36 +461,117 @@ export default function SpeakingStudioView() {
             volume={currentVolume}
           />
 
-          {/* Legible Prompt Reminder (HCI: Recognition Over Recall) */}
-          <div
-            onClick={() => setIsPromptExpanded(!isPromptExpanded)}
-            className="relative z-10 mt-3 max-w-sm text-center px-4 py-2.5 rounded-2xl bg-voca-surface/90 backdrop-blur-md border border-voca-border shadow-xs cursor-pointer hover:bg-voca-surface transition-all duration-200"
-          >
-            <p className="font-display font-semibold text-xs sm:text-sm text-voca-ink leading-relaxed">
-              “{activePrompt}”
-            </p>
-
-            {isPromptExpanded && challenge && (
-              <div className="mt-2.5 pt-2 border-t border-voca-surface-low text-left space-y-1.5 animate-in fade-in">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display block">
-                  Focus Anchors:
+          {/* Contextual Drill Prompts & Live HUD */}
+          {isRapidFire ? (
+            <div className="relative z-10 mt-3 w-full max-w-sm text-center px-4 py-3 rounded-2xl bg-voca-surface/95 backdrop-blur-md border border-voca-border shadow-xs animate-in fade-in">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-voca-tangerine" />
+                  Q{currentRapidFireIndex + 1} of {rapidFirePrompts.length}
                 </span>
-                <p className="text-[11px] text-voca-muted font-body leading-relaxed">
-                  {challenge.mission}
-                </p>
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {challenge.skillsAssessed.map((skill, idx) => (
-                    <span
-                      key={idx}
-                      className="text-[10px] font-medium bg-voca-surface-low px-2 py-0.5 rounded-md text-voca-muted"
-                    >
-                      • {skill}
-                    </span>
-                  ))}
-                </div>
+                <span className="text-[10px] font-bold text-voca-muted font-display tabular-nums">
+                  Next in {promptSecondsLeft}s
+                </span>
               </div>
-            )}
-          </div>
+              <div className="w-full h-1 bg-voca-surface-low rounded-full overflow-hidden mb-2">
+                <div
+                  className="h-full bg-voca-tangerine transition-all duration-300 ease-linear"
+                  style={{ width: `${((rapidFireInterval - promptSecondsLeft) / rapidFireInterval) * 100}%` }}
+                />
+              </div>
+              <p className="font-display font-extrabold text-sm sm:text-base text-voca-ink leading-snug">
+                “{currentRapidFirePrompt}”
+              </p>
+              <span className="text-[10px] text-voca-muted font-body mt-1 block">
+                Answer with immediate instinct — do not hesitate.
+              </span>
+            </div>
+          ) : isStorytelling ? (
+            <div className="relative z-10 mt-3 w-full max-w-sm px-4 py-3 rounded-2xl bg-voca-surface/95 backdrop-blur-md border border-voca-border shadow-xs animate-in fade-in space-y-2">
+              <div className="flex items-center justify-between text-[10px] font-bold font-display uppercase tracking-wider">
+                <span className="text-voca-primary">Narrative Arc</span>
+                <span className="text-voca-ink">
+                  {storyPhase === 1 ? 'Phase 1: The Hook' : storyPhase === 2 ? 'Phase 2: The Conflict' : 'Phase 3: The Resolution'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                <div className={`h-1.5 rounded-full transition-colors ${storyPhase === 1 ? 'bg-voca-tangerine' : storyPhase > 1 ? 'bg-voca-primary/40' : 'bg-voca-surface-low'}`} />
+                <div className={`h-1.5 rounded-full transition-colors ${storyPhase === 2 ? 'bg-voca-tangerine' : storyPhase > 2 ? 'bg-voca-primary/40' : 'bg-voca-surface-low'}`} />
+                <div className={`h-1.5 rounded-full transition-colors ${storyPhase === 3 ? 'bg-voca-tangerine' : 'bg-voca-surface-low'}`} />
+              </div>
+              <div className="text-center pt-0.5">
+                <p className="font-display font-bold text-xs sm:text-sm text-voca-ink leading-snug">
+                  {storyPhase === 1
+                    ? 'Hook the listener: Set the scene & grab attention.'
+                    : storyPhase === 2
+                    ? 'Tension & Obstacle: Describe what went wrong or challenged you.'
+                    : 'The Resolution: Deliver the transformation or lesson learned.'}
+                </p>
+                <span className="text-[10px] text-voca-muted font-body mt-1 block italic truncate">
+                  “{challenge?.speakingPrompt}”
+                </span>
+              </div>
+            </div>
+          ) : deckData || challenge?.challengeType === 'pitch-deck' ? (
+            <div className="relative z-10 mt-3 w-full max-w-sm px-4 py-3 rounded-2xl bg-voca-surface/95 backdrop-blur-md border border-voca-border shadow-xs animate-in fade-in space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display flex items-center gap-1.5 truncate max-w-[200px]">
+                  <FileText className="w-3.5 h-3.5 shrink-0" />
+                  {deckData ? deckData.fileName : 'Pitch Deck Presentation'}
+                </span>
+                <span className="text-[10px] text-voca-muted font-display font-semibold">
+                  {deckData ? `${deckData.slideCues.length} cues` : 'Deck Drill'}
+                </span>
+              </div>
+              {deckData && deckData.slideCues.length > 0 ? (
+                <div className="text-left bg-voca-surface-low rounded-xl p-2.5 space-y-1 max-h-24 overflow-y-auto no-scrollbar">
+                  <ul className="space-y-1">
+                    {deckData.slideCues.map((cue, idx) => (
+                      <li key={idx} className="text-xs text-voca-ink font-body flex items-start gap-1.5">
+                        <span className="text-voca-primary font-bold text-[10px] mt-0.5 shrink-0">{idx + 1}.</span>
+                        <span className="truncate">{cue}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className="font-display font-semibold text-xs sm:text-sm text-voca-ink text-center leading-relaxed">
+                  “{challenge?.speakingPrompt || 'Present your pitch deck clearly to the investor committee.'}”
+                </p>
+              )}
+            </div>
+          ) : (
+            /* Legible Prompt Reminder (HCI: Recognition Over Recall) */
+            <div
+              onClick={() => setIsPromptExpanded(!isPromptExpanded)}
+              className="relative z-10 mt-3 max-w-sm text-center px-4 py-2.5 rounded-2xl bg-voca-surface/90 backdrop-blur-md border border-voca-border shadow-xs cursor-pointer hover:bg-voca-surface transition-all duration-200"
+            >
+              <p className="font-display font-semibold text-xs sm:text-sm text-voca-ink leading-relaxed">
+                “{activePrompt}”
+              </p>
+
+              {isPromptExpanded && challenge && (
+                <div className="mt-2.5 pt-2 border-t border-voca-surface-low text-left space-y-1.5 animate-in fade-in">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-voca-primary font-display block">
+                    Focus Anchors:
+                  </span>
+                  <p className="text-[11px] text-voca-muted font-body leading-relaxed">
+                    {challenge.mission}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {challenge.skillsAssessed.map((skill, idx) => (
+                      <span
+                        key={idx}
+                        className="text-[10px] font-medium bg-voca-surface-low px-2 py-0.5 rounded-md text-voca-muted"
+                      >
+                        • {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </main>
 
         {/* Serene Bottom Controls (Fitts's Law Ergonomic Primary Action) */}

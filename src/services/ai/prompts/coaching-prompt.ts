@@ -6,6 +6,13 @@ export interface ChallengePromptContext {
   mission: string
   skillsAssessed: string[]
   prompt?: string
+  challengeType?: 'standard' | 'rapid-fire' | 'storytelling' | 'pitch-deck'
+  rapidFirePrompts?: string[]
+  deckData?: {
+    fileName: string
+    slideCues: string[]
+    rawText: string
+  }
 }
 
 export interface BuildCoachingPromptOptions {
@@ -17,19 +24,20 @@ export interface BuildCoachingPromptOptions {
 }
 
 /**
- * Challenge-specific evaluation rubrics mapped to each of Voca's 12 exercises.
+ * Challenge-specific evaluation rubrics mapped to each of Voca's exercises.
  */
 export const CHALLENGE_EVALUATION_GUIDES: Record<string, string> = {
   'the-60-second-challenge': `
 Evaluate for SPONTANEOUS MOMENTUM & CADENCE:
-- Steady flow across 60 seconds with balanced breath pauses.
+- Steady flow across the speaking duration with balanced breath pauses.
 - Dynamic vocal inflection vs falling into a monotone drone.
 - Grounded conclusion before time expires.`,
 
   'five-second-response': `
-Evaluate for IMMEDIATE COMMITTAL & PITCH AUTHORITY:
-- Immediate downward inflection in opening sentence (signaling conviction vs up-talk question).
-- Composure and diaphragmatic breath stability.`,
+Evaluate for 5-SECOND RAPID RESPONSE & ZERO-LATENCY SPONTANEITY:
+- Rapid verbal retrieval: did the speaker commit immediately to each new prompt without halting, hesitating, or stalling?
+- Immediate downward pitch cadence on the opening sentence of each answer (signaling certainty).
+- Agile topic transitions with zero filler pauses (um, uh, you know).`,
 
   'make-your-point': `
 Evaluate for STRUCTURED DELIVERY & VOCAL EMPHASIS:
@@ -53,9 +61,10 @@ Evaluate for VOCAL STABILITY & PROFESSIONAL WARMTH:
 - Clear, distinct cadence without rushed phrasing.`,
 
   'tell-me-a-story': `
-Evaluate for VOCAL DYNAMICS & NARRATIVE INFLECTION:
-- Wide pitch range and expressive volume contour creating narrative tension.
-- Strategic dramatic pauses before key turns.`,
+Evaluate for 3-ACT NARRATIVE ARC & EMOTIONAL INFLECTION:
+- 3-Act Structure: Hook in the opening 25%, Tension & Conflict in the middle 50%, Resolution & Lesson in the final 25%.
+- Descriptive phrasing: vivid imagery and sensory verbs.
+- Emotional inflection: dynamic pitch and energy shifts reflecting tension and resolution.`,
 
   'the-mini-presentation': `
 Evaluate for KEYNOTE PROJECTION & SIGNPOSTING:
@@ -66,6 +75,12 @@ Evaluate for KEYNOTE PROJECTION & SIGNPOSTING:
 Evaluate for CONCISENESS & VOCAL CONVICTION:
 - High energy and decisive falling cadences at sentence ends.
 - Efficient flow within 45 seconds without running out of air.`,
+
+  'pitch-deck-presentation': `
+Evaluate for PITCH DECK ALIGNMENT, AUDIENCE FIT & INVESTOR CONVICTION:
+- Deck alignment: clear articulation of slide cues (Problem, Differentiated Solution, Business Traction, Ask).
+- Audience adaptation: tailored tone suitable for an investor or stakeholder committee.
+- Investor conviction: steady, confident cadence without rambling or defensive qualifiers.`,
 
   'read-it-with-expression': `
 Evaluate for PITCH VARIETY & ARTICULATION:
@@ -103,12 +118,39 @@ export function buildCoachingPrompt({
 
   const topicName = promptTopic || challengeContext?.prompt || challengeContext?.title || 'Speaking Drill'
 
+  const deckSection = challengeContext?.deckData
+    ? `\nPITCH DECK OUTLINE & SLIDE CUES (UPLOADED BY SPEAKER):
+Deck Document: ${challengeContext.deckData.fileName}
+Key Slide Cues:
+${challengeContext.deckData.slideCues.map((c, i) => `  ${i + 1}. ${c}`).join('\n')}
+Deck Text Extract:
+"${challengeContext.deckData.rawText.slice(0, 1500)}"
+* Special Evaluation: Evaluate how faithfully the speaker covered their slide claims, their audience framing, and their investor conviction.\n`
+    : ''
+
+  const rapidFireSection = challengeContext?.challengeType === 'rapid-fire'
+    ? `\nRAPID-FIRE DRILL SPECS:
+A new question was presented every 5 seconds.
+Prompts:
+${challengeContext.rapidFirePrompts?.map((p, i) => `  - Q${i + 1}: ${p}`).join('\n') || 'Questions rotated every 5 seconds'}
+* Special Evaluation: Prioritize verbal agility, prompt reaction speed, and avoiding stalling pauses.\n`
+    : ''
+
+  const storytellingSection = challengeContext?.challengeType === 'storytelling'
+    ? `\nSTORYTELLING & NARRATIVE ARC DRILL SPECS:
+* Special Evaluation: Measure the 3-act narrative arc:
+  - Phase 1 (0-25%): Hook & context setting
+  - Phase 2 (25-75%): Obstacle, tension & conflict
+  - Phase 3 (75-100%): Resolution & transformation
+* Note descriptive phrasing and emotional pitch inflection.\n`
+    : ''
+
   return `You are Voca's Executive AI Speech & Communication Diagnostic Agent.
 Your mission is to understand what the speaker said, how they said it, and deeply REASON across their verbal expression, thought organisation, and vocal delivery.
 
 TOPIC / PROMPT ADDRESSED:
 "${topicName}"
-
+${deckSection}${rapidFireSection}${storytellingSection}
 SPOKEN WORDS & TRANSCRIPT:
 ${transcript && transcript.trim().length > 0 ? `"${transcript}"` : '(Transcript not captured by browser Speech API; evaluate from acoustic telemetry and topic alignment)'}
 

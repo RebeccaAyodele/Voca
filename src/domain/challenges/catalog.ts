@@ -68,25 +68,40 @@ export const CHALLENGES: Challenge[] = [
       'Conclude cleanly before the timer ends.'
     ],
     prepDurationSeconds: 15,
-    speakingDurationSeconds: 60
+    speakingDurationSeconds: 60,
+    challengeType: 'standard',
+    allowedDurationsMinutes: [1, 2, 3, 4, 5]
   },
   {
     id: 'five-second-response',
-    title: 'Five-Second Response',
+    title: 'Five-Second Rapid Response',
     categoryId: 'spontaneous-speaking',
     difficulty: 'Intermediate',
-    estimatedMinutes: '3–5 min',
-    tagline: 'Answer unexpected questions within five seconds.',
-    skillsAssessed: ['Spontaneity', 'Response organisation'],
-    mission: 'You have only 5 seconds to think before your mic goes live. Trust your instincts and construct an immediate answer.',
+    estimatedMinutes: '1–5 min',
+    tagline: 'Answer surprise questions that pop up every 5 seconds to build instant agility.',
+    skillsAssessed: ['Spontaneity', 'Quick verbal retrieval', 'Zero latency'],
+    mission: 'A new prompt pops up every 5 seconds. Answer each with immediate instinctive composure without stalling.',
     speakingPrompt: 'What is an underrated skill that everyone should learn in their twenties?',
     focusPoints: [
-      'Do not freeze; commit to your first thought.',
-      'State your thesis in the very first sentence.',
-      'Wrap up with one strong takeaway.'
+      'React immediately to each new prompt.',
+      'State your immediate instinct in the first sentence.',
+      'Do not freeze or stall with filler words.'
     ],
     prepDurationSeconds: 5,
-    speakingDurationSeconds: 45
+    speakingDurationSeconds: 60,
+    challengeType: 'rapid-fire',
+    rapidFireIntervalSeconds: 5,
+    rapidFirePrompts: [
+      'What is an underrated skill everyone should learn?',
+      'If you could ban one workplace habit, what would it be?',
+      'What advice would you give your 18-year-old self?',
+      'Name one decision that changed your entire perspective.',
+      'What makes a conversation truly memorable to you?',
+      'How do you know when it is time to pivot?',
+      'What is one common belief you strongly disagree with?',
+      'Describe your ideal working state in three words.'
+    ],
+    allowedDurationsMinutes: [1, 2, 3, 4, 5]
   },
   {
     id: 'make-your-point',
@@ -105,14 +120,15 @@ export const CHALLENGES: Challenge[] = [
       'End with a conclusion.'
     ],
     prepDurationSeconds: 15,
-    speakingDurationSeconds: 60
+    speakingDurationSeconds: 60,
+    allowedDurationsMinutes: [1, 2, 3, 4, 5]
   },
   {
     id: 'explain-it-simply',
     title: 'Explain It Simply',
     categoryId: 'thought-organisation',
     difficulty: 'Intermediate',
-    estimatedMinutes: '3–5 min',
+    estimatedMinutes: '1–5 min',
     tagline: 'Take a complex concept and explain it so a 10-year-old would understand.',
     skillsAssessed: ['Clarity', 'Vocabulary', 'Audience adaptation'],
     mission: 'Deconstruct an intricate idea using vivid metaphors and zero unnecessary jargon.',
@@ -123,7 +139,8 @@ export const CHALLENGES: Challenge[] = [
       'Ensure the core mechanism is crystal clear.'
     ],
     prepDurationSeconds: 20,
-    speakingDurationSeconds: 60
+    speakingDurationSeconds: 60,
+    allowedDurationsMinutes: [1, 2, 3, 4, 5]
   },
   {
     id: 'keep-the-conversation-alive',
@@ -163,28 +180,30 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 'tell-me-a-story',
-    title: 'Tell Me a Story',
+    title: 'Storytelling & Narrative Arc',
     categoryId: 'storytelling',
     difficulty: 'Intermediate',
-    estimatedMinutes: '3–5 min',
-    tagline: 'Make your stories engaging with clear narrative arc.',
-    skillsAssessed: ['Narrative structure', 'Expression'],
-    mission: 'Craft a vivid 90-second story with setting, a turning point or conflict, and a meaningful resolution.',
-    speakingPrompt: 'Share a personal experience where a major setback ended up teaching you an invaluable lesson.',
+    estimatedMinutes: '1–5 min',
+    tagline: 'Hook the listener, describe the tension or conflict, and deliver the resolution or lesson.',
+    skillsAssessed: ['Narrative arc', 'Descriptive phrasing', 'Emotional inflection'],
+    mission: 'Deliver a compelling narrative: hook the listener in the first 25%, build the tension in the middle 50%, and land a resonant resolution or lesson in the final 25%.',
+    speakingPrompt: 'Share a personal experience where an unexpected setback ended up transforming how you see the world.',
     focusPoints: [
-      'Set the scene in the first 10 seconds.',
-      'Build to the decisive moment or turning point.',
-      'Share what changed or what was learned.'
+      'Hook the listener within the first 25% of your time.',
+      'Navigate the tension or central conflict in the middle 50%.',
+      'Deliver a clear resolution and takeaway in the final 25%.'
     ],
-    prepDurationSeconds: 25,
-    speakingDurationSeconds: 90
+    prepDurationSeconds: 20,
+    speakingDurationSeconds: 90,
+    challengeType: 'storytelling',
+    allowedDurationsMinutes: [1, 2, 3, 4, 5]
   },
   {
     id: 'the-mini-presentation',
     title: 'The Mini Presentation',
     categoryId: 'public-speaking',
     difficulty: 'Intermediate',
-    estimatedMinutes: '3–5 min',
+    estimatedMinutes: '1–5 min',
     tagline: 'Present with confidence, structure, and audience engagement.',
     skillsAssessed: ['Structure', 'Delivery', 'Audience engagement'],
     mission: 'Present an idea cleanly to a group: capture attention, articulate two supporting points, and leave a memorable closing.',
@@ -195,7 +214,8 @@ export const CHALLENGES: Challenge[] = [
       'End with an actionable call to action.'
     ],
     prepDurationSeconds: 25,
-    speakingDurationSeconds: 90
+    speakingDurationSeconds: 90,
+    allowedDurationsMinutes: [1, 2, 3, 4, 5]
   },
   {
     id: 'read-it-with-expression',
@@ -216,22 +236,25 @@ export const CHALLENGES: Challenge[] = [
     speakingDurationSeconds: 60
   },
   {
-    id: 'the-elevator-pitch',
-    title: 'The Elevator Pitch',
+    id: 'pitch-deck-presentation',
+    title: 'Pitch Deck & Presentation Drill',
     categoryId: 'professional-communication',
     difficulty: 'Advanced',
-    estimatedMinutes: '2–3 min',
-    tagline: 'Distill a high-impact proposition in 45 seconds flat.',
-    skillsAssessed: ['Conciseness', 'Persuasion', 'Clarity'],
-    mission: 'Hook the listener with a painful problem, introduce the elegant solution, and state the value clearly.',
-    speakingPrompt: 'Pitch an initiative that would make higher education accessible and debt-free for every student.',
+    estimatedMinutes: '1–5 min',
+    tagline: 'Upload your pitch deck slides (PDF, PPTX, or text) and pitch with confidence while AI evaluates deck alignment.',
+    skillsAssessed: ['Deck alignment', 'Value proposition', 'Pacing', 'Investor conviction'],
+    mission: 'Present your pitch deck cleanly. Cover your slide cues, communicate key data clearly, and maintain strong audience conviction.',
+    speakingPrompt: 'Present your pitch deck to an investor committee: clearly articulate the problem, your differentiated solution, business traction, and your funding ask.',
     focusPoints: [
-      'Hook with the specific friction.',
-      'Clearly explain the unique advantage.',
-      'Close with a decisive, memorable vision.'
+      'Hook the room with the core problem within the first 30 seconds.',
+      'Hit each slide cue and core metric cleanly without rushing.',
+      'Conclude with an unmistakable ask and next milestone.'
     ],
-    prepDurationSeconds: 15,
-    speakingDurationSeconds: 45
+    prepDurationSeconds: 20,
+    speakingDurationSeconds: 120,
+    challengeType: 'pitch-deck',
+    supportsUpload: true,
+    allowedDurationsMinutes: [1, 2, 3, 4, 5]
   },
   {
     id: 'the-mock-interview',
@@ -249,14 +272,15 @@ export const CHALLENGES: Challenge[] = [
       'Highlight the concrete resolution or lesson.'
     ],
     prepDurationSeconds: 25,
-    speakingDurationSeconds: 90
+    speakingDurationSeconds: 90,
+    allowedDurationsMinutes: [1, 2, 3, 4, 5]
   },
   {
     id: 'recover-gracefully',
     title: 'Recover Gracefully',
     categoryId: 'confidence-under-pressure',
     difficulty: 'Advanced',
-    estimatedMinutes: '2–3 min',
+    estimatedMinutes: '1–3 min',
     tagline: 'Stay composed when speaking and pivot smoothly under pressure.',
     skillsAssessed: ['Composure', 'Adaptability', 'Fluency'],
     mission: 'Start speaking, deliberately pause as if you lost your thought, take a calm breath, and bridge back smoothly without apologizing profusely.',
@@ -267,7 +291,8 @@ export const CHALLENGES: Challenge[] = [
       'Bridge seamlessly back to your core point.'
     ],
     prepDurationSeconds: 10,
-    speakingDurationSeconds: 60
+    speakingDurationSeconds: 60,
+    allowedDurationsMinutes: [1, 2, 3]
   }
 ]
 
@@ -281,7 +306,7 @@ export function getChallengesByCategory(categoryId: string): Challenge[] {
 
 export function getRecommendedDailyChallenge(primaryGoal?: string): Challenge {
   if (primaryGoal === 'interview-pitch') {
-    return CHALLENGES.find((c) => c.id === 'the-elevator-pitch') || CHALLENGES[0]!
+    return CHALLENGES.find((c) => c.id === 'pitch-deck-presentation') || CHALLENGES[0]!
   }
   if (primaryGoal === 'clarity-articulation') {
     return CHALLENGES.find((c) => c.id === 'make-your-point') || CHALLENGES[0]!

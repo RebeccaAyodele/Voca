@@ -25,12 +25,12 @@ export function getAdaptiveRecommendation(
   // If no sessions yet, provide onboarding recommendation based on goal
   if (!latestSession) {
     if (primaryGoal === 'interview-pitch') {
-      const c = getChallengeById('the-elevator-pitch') || CHALLENGES[0]!
+      const c = getChallengeById('pitch-deck-presentation') || CHALLENGES[0]!
       return {
         challenge: c,
         habitObserved: 'New speaker setup',
-        recommendationReason: 'Start by crafting a crisp 30-second introduction to establish your professional baseline.',
-        focusTip: 'State who you are and what drives you in your opening sentence.',
+        recommendationReason: 'Start by pitching your core proposition clearly to establish your executive baseline.',
+        focusTip: 'State the core problem and your solution in your opening sentences.',
         isBasedOnHabits: false
       }
     }

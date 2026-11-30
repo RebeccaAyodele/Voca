@@ -9,7 +9,7 @@ describe('Adaptive Recommendation Engine', () => {
     expect(recPublicSpeaking.isBasedOnHabits).toBe(false)
 
     const recInterview = getAdaptiveRecommendation(null, 'interview-pitch')
-    expect(recInterview.challenge.id).toBe('the-elevator-pitch')
+    expect(recInterview.challenge.id).toBe('pitch-deck-presentation')
 
     const recClarity = getAdaptiveRecommendation(null, 'clarity-articulation')
     expect(recClarity.challenge.id).toBe('make-your-point')

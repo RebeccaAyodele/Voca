@@ -14,6 +14,8 @@ import {
 } from '@/domain/challenges'
 import ChallengePreviewModal from './ChallengePreviewModal'
 
+import type { ParsedDeck } from '@/services/documents/deck-parser'
+
 export default function ChallengesView() {
   const navigate = useNavigate()
   const [selectedCategory, setSelectedCategory] = useState<ChallengeCategoryId | null>(null)
@@ -24,9 +26,18 @@ export default function ChallengesView() {
     ? CHALLENGES.filter((c) => c.categoryId === selectedCategory)
     : []
 
-  const handleStartChallenge = (challenge: Challenge) => {
+  const handleStartChallenge = (
+    challenge: Challenge,
+    options?: { durationMinutes?: number; deckData?: ParsedDeck }
+  ) => {
     setPreviewChallenge(null)
-    navigate(`/studio?challengeId=${challenge.id}`)
+    if (options?.deckData) {
+      sessionStorage.setItem('voca_deck_data', JSON.stringify(options.deckData))
+    } else {
+      sessionStorage.removeItem('voca_deck_data')
+    }
+    const durationParam = options?.durationMinutes ? `&duration=${options.durationMinutes * 60}` : ''
+    navigate(`/studio?challengeId=${challenge.id}${durationParam}`)
   }
 
   return (

@@ -14,7 +14,8 @@ import {
   MicOff,
   Brain,
   MessageSquareText,
-  Quote
+  Quote,
+  FileText
 } from 'lucide-react'
 import HybridDiagnosticsDrawer from '@/components/diagnostics/HybridDiagnosticsDrawer'
 import { getAudioRecording, saveSessionResult } from '@/services/persistence/indexed-db'
@@ -43,6 +44,7 @@ export default function AnalysisResultsView() {
 
   const [signalMetrics, setSignalMetrics] = useState<AudioSignalMetrics | null>(null)
   const [feedback, setFeedback] = useState<CoachingFeedback | null>(null)
+  const [deckData, setDeckData] = useState<{ fileName: string; slideCues: string[]; rawText: string } | null>(null)
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
@@ -82,20 +84,37 @@ export default function AnalysisResultsView() {
         // Stage 2: Instant hybrid AI coaching using lightweight acoustic parameters
         setLoadingStage('Synthesizing vocal presence coaching...')
         const goals = profile?.goals || ['public-speaking']
+
+        let activeDeckData: { fileName: string; slideCues: string[]; rawText: string } | undefined = undefined
+        try {
+          const rawDeck = sessionStorage.getItem('voca_deck_data')
+          if (rawDeck) {
+            const parsed = JSON.parse(rawDeck)
+            setDeckData(parsed)
+            activeDeckData = parsed
+          }
+        } catch {
+          // ignore
+        }
+
         const challengeContext = challenge
           ? {
               id: challenge.id,
               title: challenge.title,
               mission: challenge.mission,
               skillsAssessed: challenge.skillsAssessed,
-              prompt: promptParam
+              prompt: promptParam,
+              challengeType: challenge.challengeType,
+              rapidFirePrompts: challenge.rapidFirePrompts,
+              deckData: activeDeckData
             }
           : promptParam
           ? {
               title: 'Speaking Drill',
               mission: 'Speak clearly and authentically',
               skillsAssessed: ['Pitch Inflection', 'Pacing', 'Vocal Stability'],
-              prompt: promptParam
+              prompt: promptParam,
+              deckData: activeDeckData
             }
           : undefined
 
@@ -327,6 +346,19 @@ export default function AnalysisResultsView() {
             <p className="font-display text-base font-semibold text-voca-ink leading-relaxed">
               "{promptParam}"
             </p>
+          </div>
+        )}
+
+        {/* Pitch Deck Alignment Callout */}
+        {deckData && (
+          <div className="mb-5 rounded-xl bg-voca-surface-low p-3.5 border border-voca-border flex items-center justify-between text-xs">
+            <span className="font-display font-bold text-voca-ink flex items-center gap-1.5 truncate max-w-[240px]">
+              <FileText className="w-4 h-4 text-voca-tangerine shrink-0" />
+              Pitch Deck: {deckData.fileName}
+            </span>
+            <span className="text-voca-primary font-bold font-display shrink-0">
+              {deckData.slideCues.length} cues tracked
+            </span>
           </div>
         )}
 
