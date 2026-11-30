@@ -44,12 +44,32 @@ function notifyMockListeners(user: AuthUser | null) {
 
 export async function signUpWithEmail(email: string, password: string): Promise<AuthUser> {
   if (isFirebaseConfigured) {
-    const auth = getAuth(firebaseApp)
-    const cred = await createUserWithEmailAndPassword(auth, email, password)
-    return {
-      uid: cred.user.uid,
-      email: cred.user.email,
-      isAnonymous: cred.user.isAnonymous
+    try {
+      const auth = getAuth(firebaseApp)
+      const cred = await createUserWithEmailAndPassword(auth, email, password)
+      return {
+        uid: cred.user.uid,
+        email: cred.user.email,
+        isAnonymous: cred.user.isAnonymous
+      }
+    } catch (err: unknown) {
+      const fbErr = err as { code?: string; message?: string }
+      if (
+        fbErr?.code === 'auth/configuration-not-found' ||
+        fbErr?.code === 'auth/operation-not-allowed' ||
+        fbErr?.code === 'auth/admin-restricted-operation'
+      ) {
+        console.warn('Firebase Auth provider not enabled in console, falling back to local session:', err)
+        const user: AuthUser = {
+          uid: 'voca-speaker-' + Math.random().toString(36).substring(2, 9),
+          email,
+          isAnonymous: false
+        }
+        setMockUser(user)
+        notifyMockListeners(user)
+        return user
+      }
+      throw err
     }
   }
 
@@ -66,12 +86,32 @@ export async function signUpWithEmail(email: string, password: string): Promise<
 
 export async function signInWithEmail(email: string, password: string): Promise<AuthUser> {
   if (isFirebaseConfigured) {
-    const auth = getAuth(firebaseApp)
-    const cred = await signInWithEmailAndPassword(auth, email, password)
-    return {
-      uid: cred.user.uid,
-      email: cred.user.email,
-      isAnonymous: cred.user.isAnonymous
+    try {
+      const auth = getAuth(firebaseApp)
+      const cred = await signInWithEmailAndPassword(auth, email, password)
+      return {
+        uid: cred.user.uid,
+        email: cred.user.email,
+        isAnonymous: cred.user.isAnonymous
+      }
+    } catch (err: unknown) {
+      const fbErr = err as { code?: string; message?: string }
+      if (
+        fbErr?.code === 'auth/configuration-not-found' ||
+        fbErr?.code === 'auth/operation-not-allowed' ||
+        fbErr?.code === 'auth/admin-restricted-operation'
+      ) {
+        console.warn('Firebase Auth provider not enabled in console, falling back to local session:', err)
+        const user: AuthUser = {
+          uid: 'voca-speaker-' + Math.random().toString(36).substring(2, 9),
+          email,
+          isAnonymous: false
+        }
+        setMockUser(user)
+        notifyMockListeners(user)
+        return user
+      }
+      throw err
     }
   }
 
