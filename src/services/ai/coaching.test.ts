@@ -77,9 +77,9 @@ describe('generateCoachingFeedback fallback', () => {
       mockSignalMetrics,
       ['public-speaking'],
       {
-        id: 'the-elevator-pitch',
-        title: 'The Elevator Pitch',
-        mission: 'Deliver a crisp, grounded hook',
+        id: 'pitch-deck-presentation',
+        title: 'Pitch Deck & Presentation Drill',
+        mission: 'Deliver a crisp, grounded pitch',
         skillsAssessed: ['Pitch Inflection', 'Pacing']
       }
     )

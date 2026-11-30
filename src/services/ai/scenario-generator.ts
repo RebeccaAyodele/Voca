@@ -16,7 +16,7 @@ const GeneratedScenarioSchema = z.object({
 })
 
 /**
- * Rich offline bank of diverse speaking scenarios across all 12 challenges.
+ * Rich offline bank of diverse speaking scenarios across Voca's 5 core interactive drills.
  * Used when offline, during network latency, or as instant cache before AI streams.
  */
 export const OFFLINE_SCENARIO_BANK: Record<string, Array<{ prompt: string; context?: string; focusTip: string }>> = {
@@ -76,208 +76,62 @@ export const OFFLINE_SCENARIO_BANK: Record<string, Array<{ prompt: string; conte
     }
   ],
 
-  'make-your-point': [
-    {
-      prompt: 'Do you think people spend too much time worrying about what others think of them?',
-      context: 'Social psychology & personal freedom',
-      focusTip: 'Use Point -> Reason -> Example -> Point structure.'
-    },
-    {
-      prompt: 'Should artificial intelligence be used to automate creative professions like writing and design?',
-      context: 'Technology & human creativity',
-      focusTip: 'Give one concrete real-world or hypothetical example to anchor your point.'
-    },
-    {
-      prompt: 'Is remote work ultimately healthier or more isolating for teams?',
-      context: 'Modern workplace dynamics',
-      focusTip: 'End with a decisive concluding summary sentence.'
-    },
-    {
-      prompt: 'Does higher education still provide the value it promises today?',
-      context: 'Education and career readiness',
-      focusTip: 'Separate your core argument from emotional bias.'
-    },
-    {
-      prompt: 'Should children be taught financial literacy in primary school before algebra?',
-      context: 'Curriculum & practical life skills',
-      focusTip: 'Clearly state why this matters to the broader community.'
-    }
-  ],
-
-  'explain-it-simply': [
-    {
-      prompt: 'Explain how cloud computing works to an eight-year-old child without using technical jargon.',
-      context: 'Plain language analogy drill',
-      focusTip: 'Use a relatable analogy (like a shared kitchen or library).'
-    },
-    {
-      prompt: 'Explain what inflation is and why prices go up, using everyday groceries as your example.',
-      context: 'Economic concepts made accessible',
-      focusTip: 'Keep sentences short and conversational.'
-    },
-    {
-      prompt: 'Explain what a computer algorithm is to someone who has never touched a smartphone.',
-      context: 'Everyday deconstruction',
-      focusTip: 'Compare an algorithm to a recipe or morning routine.'
-    },
-    {
-      prompt: 'Explain why we need sleep to someone who claims sleeping 4 hours a night is fine.',
-      context: 'Health and biological clarity',
-      focusTip: 'Translate scientific functions into physical benefits anyone understands.'
-    }
-  ],
-
-  'keep-the-conversation-alive': [
-    {
-      prompt: 'Do you believe social media has brought people closer together or made us more isolated?',
-      context: 'Connection & Digital Life',
-      focusTip: 'Acknowledge multiple angles before stating your personal experience.'
-    },
-    {
-      prompt: 'Should society normalize taking digital detoxes, and how do you disconnect from screens?',
-      context: 'Mental Health & Technology',
-      focusTip: 'Share a concrete observation and end with an open takeaway.'
-    },
-    {
-      prompt: 'How do you sustain meaningful friendships as life and work get busier?',
-      context: 'Relationships & Community',
-      focusTip: 'Speak with conversational warmth and everyday relatable examples.'
-    }
-  ],
-
-  'first-impressions': [
-    {
-      prompt: 'Introduce yourself, what drives your work, and one value you never compromise on.',
-      context: 'Authentic Self-Introduction',
-      focusTip: 'Project approachable warmth and steady vocal pacing.'
-    },
-    {
-      prompt: 'What is an idea or initiative you genuinely care about, and why does it matter to you?',
-      context: 'Core Purpose & Mission',
-      focusTip: 'Focus on what excites you rather than reciting credentials.'
-    },
-    {
-      prompt: 'Share the most impactful lesson your background has taught you about working with people.',
-      context: 'Personal Perspective',
-      focusTip: 'Keep your delivery concise, confident, and grounded.'
-    }
-  ],
-
   'tell-me-a-story': [
     {
-      prompt: 'Share a personal experience where a major setback ended up teaching you an invaluable lesson.',
-      context: 'Overcoming Obstacles',
-      focusTip: 'Set the context quickly, build to the turning point, and land on what you learned.'
+      prompt: 'Share a personal experience where an unexpected setback ended up transforming how you see the world.',
+      context: 'Narrative Arc & Transformation',
+      focusTip: 'Hook the listener in the first 25%, describe the conflict in the middle, and land the lesson.'
     },
     {
-      prompt: 'Tell the story of a person or mentor who unexpectedly shifted how you view the world.',
-      context: 'Influence & Growth',
-      focusTip: 'Describe the moment and reflection with emotional honesty.'
+      prompt: 'Tell the story of a pivotal decision you made that went completely against what everyone else expected.',
+      context: 'Courage & Turning Points',
+      focusTip: 'Pause slightly before revealing the decisive moment.'
+    },
+    {
+      prompt: 'Describe a moment in your life where a small, seemingly insignificant encounter had a massive long-term impact.',
+      context: 'Vivid Phrasing & Emotion',
+      focusTip: 'Use sensory details to paint the setting and mood.'
     },
     {
       prompt: 'Talk about a moment when you had to stand up for something you believed in.',
       context: 'Conviction & Courage',
       focusTip: 'Speak with calm conviction; let key sentences land before continuing.'
-    },
-    {
-      prompt: 'Describe a moment in your life where stepping into the unknown opened up a new chapter.',
-      context: 'Exploration & Change',
-      focusTip: 'Use natural pauses to give the story narrative weight.'
     }
   ],
 
-  'the-mini-presentation': [
+  'pitch-deck-presentation': [
     {
-      prompt: 'Speak on why universal access to quality education is the most critical investment for the next decade.',
-      context: 'Education & Global Future',
-      focusTip: 'Structure into: the current gap, the human impact, and the long-term benefit.'
+      prompt: 'Present your pitch deck to an investor committee: clearly articulate the customer friction, your unfair advantage, and your milestone ask.',
+      context: 'Investor Pitch',
+      focusTip: 'Hook the room with the core problem within the first 30 seconds.'
     },
     {
-      prompt: 'Speak on how modern feminism is evolving to address workplace equity and equal opportunity.',
-      context: 'Gender & Society',
-      focusTip: 'Anchor your points with clear, balanced reasoning.'
+      prompt: 'Walk through your company traction and financial unit economics with executive composure.',
+      context: 'Traction & Business Model',
+      focusTip: 'Anchor your claims with specific metrics rather than vague promises.'
     },
     {
-      prompt: 'Why is protecting deep, focused attention essential in a world of constant notifications?',
-      context: 'Focus & Productivity',
-      focusTip: 'Signpost your points clearly: "First... Second... Finally...".'
-    }
-  ],
-
-  'the-elevator-pitch': [
-    {
-      prompt: 'Pitch an initiative that would make higher education accessible and debt-free for every student.',
-      context: 'Education Reform',
-      focusTip: 'State the core problem in 10 seconds and articulate the solution clearly.'
-    },
-    {
-      prompt: 'Pitch an initiative that empowers women in leadership and closes the compensation gap.',
-      context: 'Equity & Leadership',
-      focusTip: 'Focus on measurable positive outcomes and collective benefit.'
-    },
-    {
-      prompt: 'Pitch a daily habit or practice that helps people manage stress and speak with genuine confidence.',
-      context: 'Human Development',
-      focusTip: 'Keep your message simple, memorable, and actionable.'
-    }
-  ],
-
-  'read-it-with-expression': [
-    {
-      prompt: '“The greatest communication skill is not speaking with eloquence, but listening with presence. When we pause, when we let silence do the heavy lifting, our words carry weight. Rushing diminishes authority; composure amplifies it.”',
-      context: 'Presence & Composure',
-      focusTip: 'Pause deliberately for 1 full second at commas and 2 seconds at periods.'
-    },
-    {
-      prompt: '“Education is not the learning of facts, but the training of the mind to think critically. When people are empowered with knowledge and the freedom to express it, society moves forward.”',
-      context: 'Education & Critical Thought',
-      focusTip: 'Emphasize operative words with purposeful pitch variation.'
-    },
-    {
-      prompt: '“True equality is not a favor granted by society; it is the fundamental recognition of dignity, agency, and equal voice for every human being.”',
-      context: 'Human Dignity & Equality',
-      focusTip: 'Deliver with steady, grounded conviction and clean consonant articulation.'
+      prompt: 'Pitch your expansion strategy and describe why your team is uniquely positioned to win.',
+      context: 'Competitive Advantage',
+      focusTip: 'Deliver a crisp, decisive ask and timeline before the timer expires.'
     }
   ],
 
   'the-mock-interview': [
     {
-      prompt: 'How do you approach a constructive disagreement when working with someone whose background is very different from yours?',
-      context: 'Collaboration & Inclusion',
-      focusTip: 'Focus on empathy, mutual respect, and how you find common ground.'
+      prompt: 'Walk me through a challenging project or conflict from your career, your personal actions, and the measurable outcome.',
+      context: 'Behavioral Interview',
+      focusTip: 'Spend 60% of your time on YOUR specific actions using the STAR method.'
     },
     {
-      prompt: 'Describe a challenging project where there was no playbook, and how you navigated the ambiguity.',
-      context: 'Problem Solving',
-      focusTip: 'Spend 70% of your time on the concrete actions you took.'
+      prompt: 'Describe a time when you faced unexpected stakeholder pushback, and how you bridged the alignment gap.',
+      context: 'Stakeholder Alignment',
+      focusTip: 'Acknowledge the interviewer follow-up questions with calm poise.'
     },
     {
-      prompt: 'What is a personal philosophy or rule of thumb that guides how you lead and make decisions?',
-      context: 'Leadership & Principles',
-      focusTip: 'Be direct, authentic, and avoid generic clichés.'
-    },
-    {
-      prompt: 'How do you handle high pressure or unexpected setbacks without losing momentum?',
-      context: 'Composure & Resilience',
-      focusTip: 'Demonstrate emotional maturity and deliberate focus.'
-    }
-  ],
-
-  'recover-gracefully': [
-    {
-      prompt: 'Speak on what resilience means to you, and how a significant mistake helped you mature.',
-      context: 'Resilience & Self-Awareness',
-      focusTip: 'Speak with calm confidence; owning mistakes projects genuine strength.'
-    },
-    {
-      prompt: 'How can people maintain poise and clear thinking when conversations become tense or controversial?',
-      context: 'Composure Under Pressure',
-      focusTip: 'Keep your vocal pitch grounded and deliberate.'
-    },
-    {
-      prompt: 'Why is embracing vulnerability and admitting what you do not know a vital sign of great leadership?',
-      context: 'Authentic Leadership',
-      focusTip: 'Pause for 1 second between ideas to let your points land.'
+      prompt: 'What was the most difficult architectural or strategic trade-off you made in a recent role, and what did you learn?',
+      context: 'Strategic Decision-Making',
+      focusTip: 'State the trade-off clearly without being defensive.'
     }
   ]
 }

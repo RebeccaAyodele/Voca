@@ -12,11 +12,11 @@ describe('generateDynamicScenario', () => {
 
   it('provides diverse scenarios across multiple challenge categories', async () => {
     const mockInterview = await generateDynamicScenario('the-mock-interview')
-    const explainSimply = await generateDynamicScenario('explain-it-simply')
-    const elevatorPitch = await generateDynamicScenario('the-elevator-pitch')
+    const pitchDeck = await generateDynamicScenario('pitch-deck-presentation')
+    const rapidResponse = await generateDynamicScenario('five-second-response')
 
-    expect(mockInterview.prompt).not.toBe(explainSimply.prompt)
-    expect(explainSimply.prompt).not.toBe(elevatorPitch.prompt)
+    expect(mockInterview.prompt).not.toBe(pitchDeck.prompt)
+    expect(pitchDeck.prompt).not.toBe(rapidResponse.prompt)
   })
 
   it('respects excludePrompts to avoid immediate repetition', async () => {
